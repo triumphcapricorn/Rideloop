@@ -132,31 +132,118 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
  .hint{max-width:340px}
  .hud{left:auto;right:16px;bottom:16px;width:420px;border-radius:18px}
 }
+/* V2.1 layout polish */
+.header{padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+.header .badge{background:#ffffff1f;font-weight:750;cursor:pointer}
+.panel{padding:16px 14px calc(42px + env(safe-area-inset-bottom))}
+.title{font-size:23px;margin:16px 0 2px}
+.group{background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 14px 14px;box-shadow:0 1px 4px #0d3f7a10}
+.lbl.first{margin-top:12px}
+.range{height:30px}
+.btn.wide{width:100%}
+.btn.go{background:var(--green);color:#fff;border-color:var(--green)}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px}
+.row3 .btn{padding:11px 4px;font-size:14px}
+.cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.subhead{display:block;margin-top:14px;color:var(--blue-d)}
+.sectitle{font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:28px 4px 2px}
+.acc{border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:10px;box-shadow:0 1px 3px #0d3f7a0d}
+.acc>summary{list-style:none;cursor:pointer;padding:15px 14px;display:flex;align-items:center;gap:10px;font-weight:800;color:var(--blue-d);user-select:none;-webkit-user-select:none}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary>span{flex:none}
+.acc>summary>small{flex:1;font-weight:600;color:var(--muted);font-size:11px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.acc>summary>small.warn{color:#b03a1e}
+.acc>summary::after{content:'';flex:none;width:8px;height:8px;border-right:2.5px solid var(--blue);border-bottom:2.5px solid var(--blue);transform:rotate(45deg);margin:-4px 3px 0 0;transition:transform .2s}
+.acc[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.acc[open]>summary{border-bottom:1px solid var(--line)}
+.accbody{padding:4px 14px 14px}
+.acc.inner{box-shadow:none;background:#fafcff}
+#optAcc{margin-top:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.field{display:block;font-size:11px;font-weight:750;color:var(--muted)}
+.field .input{margin-top:4px;padding:11px 8px;text-align:center;font-weight:750;color:#13243a}
+.fillcard .field .input{text-align:left}
+.gauge .chips{margin-bottom:4px}
+.gauge .chip{flex:1}
+.fuelsum{background:var(--green-l);color:#0b4a2c;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;margin:8px 0}
+.fuelsum.low{background:#fdecea;color:#8c2a1c}
+/* quick start */
+.quick{position:fixed;inset:0;z-index:2000;background:linear-gradient(160deg,#0d3f7a 0%,#1667c8 60%,#17a05d 140%);display:flex;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));overflow:auto}
+.qcard{width:100%;max-width:420px;background:#fff;border-radius:24px;padding:22px 18px 10px;box-shadow:0 24px 60px #0005;margin:auto}
+.qbrand{font-weight:900;font-size:32px;letter-spacing:-1.6px;color:var(--blue-d)}
+.qbrand span{color:var(--green)}
+.qsub{margin:2px 0 6px;color:var(--muted);font-size:14px}
+.qloc{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid #cfe0f5;background:var(--blue-l);color:var(--blue-d);border-radius:12px;padding:12px;font-weight:700;font-size:13px;margin:12px 0 2px}
+.qpin{font-size:18px}
+.linkbtn{background:none;border:0;color:var(--blue);font-weight:750;width:100%;padding:14px 6px;font-size:13px}
+/* ride menu + fill-up card */
+.hudtank{font-size:14px;font-weight:800;text-align:center;color:var(--green-d);margin-top:6px}
+.hudtank.low{color:#c0392b}
+.hudbtns .menu{background:var(--blue);color:#fff;border:0}
+.scrim{position:fixed;inset:0;background:#0d1a2b80;z-index:1050}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:1100;background:#fff;color:#13243a;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #0006;max-height:86dvh;overflow:auto;padding:8px 14px calc(16px + env(safe-area-inset-bottom))}
+.sheet::before{content:'';display:block;width:42px;height:5px;border-radius:3px;background:#c9d5e4;margin:2px auto 8px}
+.sheethead{display:flex;justify-content:space-between;align-items:center;padding:2px 0 10px}
+.sheethead b{font-size:18px;color:var(--blue-d)}
+.sheetsec{border-top:1px solid var(--line);padding:12px 0 6px}
+.sheetsec>b{display:block;color:var(--blue-d);font-size:15px}
+.fillcard{position:fixed;left:10px;right:10px;bottom:var(--hudh,240px);z-index:1060;background:#fff;color:#13243a;border:3px solid var(--green);border-radius:18px;padding:14px;box-shadow:0 10px 30px #0006}
+.fillcard>b{font-size:18px;color:var(--green-d)}
+.fillcard .fillcard-learn{margin-top:8px}
+body.night .sheet,body.night .fillcard{background:#111a2b;color:#e6eefc}
+body.night .fuelsum{background:#12321f;color:#bfe9cf}
+body.night .field .input,body.night .input{background:#1b2740;color:#e6eefc;border-color:#2c3c5c}
+body.night .chip{background:#1b2740;color:#e6eefc;border-color:#2c3c5c}
+body.night .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+body.night .hudbtns .menu{background:#1f5fb4}
+@media(min-width:800px){
+ .sheet{left:auto;right:16px;bottom:16px;width:420px;border-radius:20px;max-height:80dvh}
+ .fillcard{left:auto;right:16px;width:420px}
+}
 </style>
 </head>
 <body>
+<div id="quick" class="quick hidden" role="dialog" aria-label="Quick start">
+ <div class="qcard">
+  <div class="qbrand">RIDE<span>LOOP</span></div>
+  <p class="qsub">Set the feel of the ride. We’ll find the loop.</p>
+  <button id="qLoc" class="qloc" type="button"><span class="qpin">📍</span><span id="qLocTxt">Starting from Sydney CBD · tap to use GPS</span></button>
+  <label class="lbl rangehead" for="qTime">Riding time <span class="value" id="qTimeVal">3h 00m</span></label>
+  <input id="qTime" class="range" type="range" min="30" max="480" step="15" value="180">
+  <div class="ends"><span>30 min</span><span>8 hours</span></div>
+  <label class="lbl rangehead" for="qWind">Winding roads <span class="value" id="qWindVal">High · 70</span></label>
+  <input id="qWind" class="range" type="range" min="0" max="100" step="5" value="70">
+  <div class="ends"><span>More direct</span><span>More twists</span></div>
+  <label class="lbl rangehead" for="qScenic">Scenic roads <span class="value" id="qScenicVal">High · 55</span></label>
+  <input id="qScenic" class="range" type="range" min="0" max="100" step="5" value="55">
+  <div class="ends"><span>Ignore scenery</span><span>More scenery</span></div>
+  <button id="qGo" class="primary go" type="button">Find my ride →</button>
+  <button id="qMore" class="linkbtn" type="button">More options (destinations, fuel, saved rides)</button>
+ </div>
+</div>
+
 <div class="app">
-<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V2.0</span></div><div class="muted">Built for the ride, not the commute</div></div><span class="badge">Free map data</span></header>
-<section class="mapbox"><div id="map" class="map"></div><div class="hint" id="mapHint">Tap the map to set your starting point. Tap “Choose destination on map” to set the destination.</div></section>
+<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V2.1</span></div><div class="muted">Built for the ride, not the commute</div></div><button id="qOpen" class="badge" type="button">⚡ Quick start</button></header>
+<section class="mapbox"><div id="map" class="map"></div><div class="hint" id="mapHint">Tap the map to set your start. In Destination mode, use “Choose destination on map”.</div></section>
 <main class="panel">
 <div class="tabs"><button id="tabLoop" class="tab sel">↻ Round trip</button><button id="tabDest" class="tab">↗ Destination</button></div>
 <h1 class="title" id="heading">Where shall we ride?</h1>
-<p class="sub">Find road-following motorcycle routes. All times and route scores are estimates.</p>
-<label class="lbl" for="start">Starting point</label>
+<p class="sub">Motorcycle routes that follow real roads. Times and scores are estimates.</p>
+
+<div class="group">
+<label class="lbl first" for="start">Starting point</label>
 <div class="inputrow"><input id="start" class="input" aria-label="Starting point" placeholder="Address, town, or tap the map" autocomplete="off"><button id="searchStart" class="btn" title="Search">🔍</button><button id="locate" class="btn" title="Use my GPS">◎ GPS</button></div>
 <div id="startChoices"></div>
 <div id="destArea" class="hidden">
  <label class="lbl" for="destination">Destination</label>
- <div class="inputrow"><input id="destination" class="input" placeholder="Search town or place" autocomplete="off"><button id="searchDest" class="btn">Search</button></div>
+ <div class="inputrow"><input id="destination" class="input" placeholder="Search town or place" autocomplete="off"><button id="searchDest" class="btn">🔍</button></div>
  <div id="destChoices"></div>
- <button id="pickDest" class="btn" style="margin-top:8px;width:100%">📍 Choose destination on map</button>
+ <button id="pickDest" class="btn wide" style="margin-top:8px">📍 Choose destination on map</button>
 </div>
 <div id="timeArea">
  <label class="lbl rangehead" for="time">Riding time <span class="value" id="timeVal">3h 00m</span></label>
  <input id="time" class="range" type="range" min="30" max="480" step="15" value="180">
- <div class="ends"><span>30 minutes</span><span>8 hours</span></div>
- <span class="lbl">Head towards</span>
- <div class="chips" id="dirChips"></div>
+ <div class="ends"><span>30 min</span><span>8 hours</span></div>
 </div>
 <label class="lbl rangehead" for="winding">Winding roads <span class="value" id="windVal">High · 70</span></label>
 <input id="winding" class="range" type="range" min="0" max="100" step="5" value="70">
@@ -164,19 +251,25 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
 <label class="lbl rangehead" for="scenic">Scenic roads <span class="value" id="scenicVal">High · 55</span></label>
 <input id="scenic" class="range" type="range" min="0" max="100" step="5" value="55">
 <div class="ends"><span>Ignore scenery</span><span>More scenery</span></div>
-<label class="checkrow" for="quiet"><span><b>Prefer quiet roads</b><br><span class="muted">Favour smaller roads over main highways</span></span><input id="quiet" type="checkbox" checked></label>
-<span class="lbl" style="margin-top:4px">Hills</span>
-<div class="chips" id="hillChips"></div>
-<span class="lbl">Avoid</span>
-<div class="chips" id="avoidChips"></div>
-<label class="lbl" for="leaveAt">Leaving</label>
-<input id="leaveAt" class="input" type="datetime-local">
-<p class="caption">Sealed roads strongly preferred. Scenery is estimated from map data near the road — coastline, lakes and rivers, national parks and forest, lookouts and peaks — and is not verified. Set Scenic to 0 to skip the scenery check (faster).</p>
+</div>
+
+<details class="acc" id="optAcc"><summary><span>⚙️ Route options</span><small id="optSum"></small></summary><div class="accbody">
+ <div id="dirArea"><span class="lbl first">Head towards</span><div class="chips" id="dirChips"></div></div>
+ <label class="checkrow" for="quiet"><span><b>Prefer quiet roads</b><br><span class="muted">Favour smaller roads over main highways</span></span><input id="quiet" type="checkbox" checked></label>
+ <span class="lbl first">Hills</span>
+ <div class="chips" id="hillChips"></div>
+ <span class="lbl">Avoid</span>
+ <div class="chips" id="avoidChips"></div>
+ <label class="lbl" for="leaveAt">Leaving</label>
+ <input id="leaveAt" class="input" type="datetime-local">
+ <p class="caption">Sealed roads strongly preferred. Scenery is estimated from map data near the road (coastline, lakes and rivers, national parks and forest, lookouts and peaks) and isn’t verified. Set Scenic to 0 to skip the scenery check (faster).</p>
+</div></details>
+
 <button id="generate" class="primary">Find my ride →</button>
 <div id="status" class="status" aria-live="polite">Ready. Set your starting point or use GPS.</div>
 
 <section id="results" class="card hidden">
- <b>Suggested routes</b>
+ <div class="cardhead"><b>Suggested routes</b><span class="caption">Tap to preview · ↻ for a different one</span></div>
  <div id="options"></div>
  <div class="statgrid">
   <div class="stat"><strong id="km">—</strong><small>Distance</small></div>
@@ -186,60 +279,100 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
  <p id="routeNote" class="caption"></p>
  <div id="dayPlan" class="dayplan hidden"></div>
  <button id="startRide" class="primary go">▶ Start ride</button>
- <div class="row" style="margin-top:8px"><button id="share" class="btn">📤 Send to nav app</button><button id="fuelBtn" class="btn">⛽ Nearest fuel</button></div>
- <div class="row" style="margin-top:8px"><button id="linkBtn" class="btn">🔗 Share link</button><button id="hillBtn" class="btn">⛰ Hills profile</button></div>
- <div id="profile" class="hidden"></div>
- <div class="row" style="margin-top:8px"><button id="planFuel" class="btn">⛽ Plan fuel stops</button><button id="foodBtn" class="btn">☕ Coffee &amp; food</button></div>
- <div class="inputrow" style="margin-top:8px"><input id="saveName" class="input" placeholder="Name this ride (optional)" maxlength="60"><button id="saveBtn" class="btn">★ Save</button></div>
- <p class="caption">“Send to nav app” opens your phone’s share sheet — pick OsmAnd or Guru Maps for turn-by-turn directions. On a computer it downloads a GPX file instead.</p>
- <div id="fuelSection" class="hidden"><div class="divider"></div><b id="stopsTitle">Nearby petrol stations</b><p id="stopsNote" class="caption"></p><div id="fuelList"></div></div>
- <div class="row" style="margin-top:10px"><button id="resetFuel" class="btn hidden">Remove added stops</button></div>
+ <div class="row3"><button id="share" class="btn">📤 Nav app</button><button id="linkBtn" class="btn">🔗 Share</button><button id="saveToggle" class="btn">★ Save</button></div>
+ <div id="saveRow" class="inputrow hidden" style="margin-top:8px"><input id="saveName" class="input" placeholder="Name this ride (optional)" maxlength="60"><button id="saveBtn" class="btn go">Save</button></div>
+ <details class="acc inner" id="stopsAcc"><summary><span>⛽ Fuel &amp; food stops</span><small id="stopsSum"></small></summary><div class="accbody">
+  <div class="row"><button id="planFuel" class="btn">⛽ Plan fuel stops</button><button id="fuelBtn" class="btn">⛽ Nearest fuel</button></div>
+  <button id="foodBtn" class="btn wide" style="margin-top:8px">☕ Coffee &amp; food on the way</button>
+  <div id="fuelSection" class="hidden"><b id="stopsTitle" class="subhead">Nearby petrol stations</b><p id="stopsNote" class="caption"></p><div id="fuelList"></div></div>
+  <button id="resetFuel" class="btn wide hidden" style="margin-top:10px">Remove added stops</button>
+ </div></details>
+ <details class="acc inner" id="hillAcc"><summary><span>⛰ Hills profile</span><small id="hillSum"></small></summary><div class="accbody"><div id="profile" class="profile"></div></div></details>
+ <p class="caption">“Nav app” opens your phone’s share sheet: pick OsmAnd or Guru Maps for full turn-by-turn. On a computer it downloads a GPX file.</p>
 </section>
 
-<section id="savedCard" class="card hidden"><b>Saved rides</b><p class="caption" style="margin:4px 0 0">Stored on this device only.</p><div id="savedList"></div></section>
-<section id="logCard" class="card hidden"><b>Ride log</b><p class="caption" style="margin:4px 0 0">Tracks you actually rode in ride mode, stored on this device.</p><div id="logList"></div></section>
-
-<section class="card"><b>Favourite roads</b><p class="caption">Pin roads you love. Round trips will try to include one that's in range, and destination rides get an extra route through one.</p>
+<div class="sectitle">Your garage</div>
+<details class="acc" id="fuelAcc"><summary><span>⛽ Fuel management</span><small id="fuelSum"></small></summary><div class="accbody">
+ <p class="caption" style="margin-top:0">Saved on this phone, no account needed. Used to plan fuel stops and to estimate your range while you ride.</p>
+ <div class="inputrow"><select id="bikeSel" class="input" aria-label="Bike"></select><button id="bikeAdd" class="btn">+ Bike</button><button id="bikeDel" class="btn">Delete</button></div>
+ <div class="grid3">
+  <label class="field">Tank size (L)<input id="tankL" class="input" type="number" inputmode="decimal" min="2" max="50" step="0.5"></label>
+  <label class="field">Uses (L/100 km)<input id="useL" class="input" type="number" inputmode="decimal" min="1" max="20" step="0.1"></label>
+  <label class="field">Reserve (L)<input id="resL" class="input" type="number" inputmode="decimal" min="0" max="10" step="0.5"></label>
+ </div>
+ <span class="lbl">Fuel in the tank now</span>
+ <div id="gauge1" class="gauge"></div>
+ <p id="fuelAdvice" class="fuelsum"></p>
+ <p class="caption">Tip: to work out your consumption, fill to full, ride, fill to full again, then divide the litres by the km and multiply by 100. RideLoop can do this for you when you log fills in ride mode.</p>
+</div></details>
+<details class="acc hidden" id="savedCard"><summary><span>★ Saved rides</span><small id="savedSum"></small></summary><div class="accbody"><p class="caption" style="margin-top:0">Stored on this phone only.</p><div id="savedList"></div></div></details>
+<details class="acc hidden" id="logCard"><summary><span>📒 Ride log</span><small id="logSum"></small></summary><div class="accbody"><p class="caption" style="margin-top:0">Tracks you actually rode in ride mode, stored on this phone.</p><div id="logList"></div></div></details>
+<details class="acc" id="favCard"><summary><span>📍 Favourite roads</span><small id="favSum"></small></summary><div class="accbody">
+ <p class="caption" style="margin-top:0">Pin roads you love. Round trips try to include one that’s in range, and destination rides get an extra route through one.</p>
  <div class="row"><button id="favAdd" class="btn">📍 Pin a road (tap the map)</button><button id="favToggle" class="btn" aria-pressed="true">Use in routes: on</button></div>
  <div id="favList"></div>
-</section>
-<section class="card"><b>Import a route</b><p class="caption">Open a GPX file (from a forum, a mate or another app) to view it, save it or ride it in ride mode.</p><input id="gpxFile" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" class="input"></section>
-<section class="card"><b>Fuel range settings</b><p class="caption">For longer rides, we’ll remind you to consider refuelling. “Plan fuel stops” uses these numbers to suggest servos along the route.</p>
- <div class="inputrow" style="margin-bottom:8px"><select id="bikeSel" class="input" aria-label="Bike"></select><button id="bikeAdd" class="btn">+ Bike</button><button id="bikeDel" class="btn">Delete</button></div>
- <div class="row"><label style="font-size:12px">Full tank range (km)<input id="tank" class="input" type="number" min="80" max="1000" step="10" value="250"></label><label style="font-size:12px">Safety reserve (km)<input id="reserve" class="input" type="number" min="10" max="300" step="10" value="50"></label></div>
- <p id="fuelAdvice" class="caption"></p>
-</section>
-
-<section class="card"><b>Offline maps</b><p class="caption">Map areas you've looked at are kept on this phone (up to about 3,000 map tiles), and ride mode keeps working without signal. Before heading somewhere with no coverage, scroll and zoom along your route once while you have Wi-Fi. Planning new routes still needs internet.</p><div class="row"><button id="tileInfo" class="btn">Check saved map</button><button id="tileClear" class="btn">Clear saved map</button></div><p id="tileMsg" class="caption"></p></section>
+</div></details>
+<details class="acc"><summary><span>📂 Import a route</span><small>GPX file</small></summary><div class="accbody"><p class="caption" style="margin-top:0">Open a GPX file (from a forum, a mate or another app) to view it, save it or ride it in ride mode.</p><input id="gpxFile" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" class="input"></div></details>
+<details class="acc"><summary><span>📶 Offline maps</span></summary><div class="accbody"><p class="caption" style="margin-top:0">Map areas you’ve looked at are kept on this phone (up to about 3,000 map tiles), and ride mode keeps working without signal. Before heading somewhere with no coverage, scroll and zoom along your route once while you have Wi-Fi. Planning new routes still needs internet.</p><div class="row"><button id="tileInfo" class="btn">Check saved map</button><button id="tileClear" class="btn">Clear saved map</button></div><p id="tileMsg" class="caption"></p></div></details>
+<details class="acc"><summary><span>ℹ️ About &amp; safety</span></summary><div class="accbody">
+ <p class="caption" style="margin-top:0">⚠️ Experimental planner. Ride mode gives basic spoken turn hints from the routing data; for full navigation use OsmAnd or Guru Maps. Speed cameras are shown only where volunteers have mapped them. Fuel range is an estimate from your own numbers. Never operate the screen while riding: mount the phone and pull over to make changes. Routes may use unsuitable, unsealed or restricted roads; check conditions and fuel independently. GPS only works while RideLoop is on screen. Free public routing and map services can be rate limited or unavailable.</p>
+ <p class="caption">Map © OpenStreetMap contributors. Routing © Valhalla / FOSSGIS public demo. Fuel and scenery data © OpenStreetMap contributors via Overpass. Geocoding © OpenStreetMap contributors via Nominatim. Weather and elevation © Open-Meteo.com.</p>
+</div></details>
 <section id="installCard" class="card hidden"><b>📱 Use RideLoop like an app</b><p class="caption">In Safari, tap the Share button, then <b>Add to Home Screen</b>. RideLoop then opens full-screen from its own icon.</p></section>
-
-<p class="caption">⚠️ Experimental planner. Ride mode gives basic spoken turn hints from the routing data; for full navigation use OsmAnd or Guru Maps. Speed cameras are shown only where volunteers have mapped them. Never operate the screen while riding; mount the phone and pull over to make changes. Routes may use unsuitable, unsealed or restricted roads; check conditions and fuel independently. GPS only works while RideLoop is on screen. Free public routing and map services can be rate limited or unavailable.</p>
-<p class="caption">Map © OpenStreetMap contributors. Routing © Valhalla / FOSSGIS public demo. Fuel and scenery data © OpenStreetMap contributors via Overpass. Geocoding © OpenStreetMap contributors via Nominatim.</p>
 </main>
 </div>
 
 <div id="turnBar" class="turnbar hidden"><span id="turnIcon" class="ticon">↑</span><div><strong id="turnDist">—</strong><div id="turnText">—</div></div></div>
 <div id="camBar" class="cambar hidden"></div>
 <div id="hudAlert" class="alert hidden"><div id="hudAlertText"></div><button id="rejoin" class="btn hidden">↩ Route me back to the planned road</button></div>
+<div id="fillCard" class="fillcard hidden" role="dialog" aria-label="Log your fill-up">
+ <b id="fillTitle">⛽ At the servo?</b>
+ <p class="caption" style="margin:4px 0 10px">Log your fill-up and RideLoop will work out where your next fuel stop should be.</p>
+ <label class="field">Litres added (optional, helps learn your consumption)<input id="fillLitres" class="input" type="number" inputmode="decimal" min="0" max="60" step="0.1" placeholder="e.g. 12.4"></label>
+ <div class="row" style="margin-top:10px"><button id="fillFull" class="btn big go">Filled to full</button><button id="fillAdd" class="btn big">Add litres</button></div>
+ <p id="fillNote" class="caption"></p>
+ <button id="fillSkip" class="btn wide">Not now</button>
+</div>
 <div id="hud" class="hud hidden">
  <div class="hudstats">
   <div><strong id="hudLeft">—</strong><small>km left</small></div>
   <div><strong id="hudEta">—</strong><small>arrive</small></div>
   <div><strong id="hudTime">—</strong><small>ride left</small></div>
  </div>
+ <div id="hudTank" class="hudtank"></div>
  <div id="hudMsg" class="hudmsg">Waiting for GPS…</div>
- <div id="hudFuel" class="hudfuel"></div>
- <div id="homeBy" class="homeby hidden"><label for="homeTime">Be back by</label><input id="homeTime" type="time" class="input"><button id="homeGo" class="btn big go">Re-plan</button></div>
  <div class="hudbtns">
-  <button id="hudFuelBtn" class="btn big fuel">⛽ Nearest fuel</button>
+  <button id="menuBtn" class="btn big menu">☰ Menu · ⛽ Fuel</button>
   <button id="endRide" class="btn big end">■ End ride</button>
  </div>
- <div class="hudbtns three">
-  <button id="voiceBtn" class="btn big" aria-pressed="true">🔊 Voice</button>
-  <button id="nightBtn" class="btn big">🌙 Night</button>
-  <button id="homeBtn" class="btn big">🏠 Home by…</button>
- </div>
  <button id="recenter" class="btn big hidden" style="width:100%;margin-top:8px">◎ Re-centre map</button>
+</div>
+<div id="scrim" class="scrim hidden"></div>
+<div id="menuSheet" class="sheet hidden" role="dialog" aria-label="Ride menu">
+ <div class="sheethead"><b>Ride menu</b><button id="menuClose" class="btn">✕ Close</button></div>
+ <div class="sheetsec">
+  <b>⛽ Fuel</b>
+  <p id="menuFuel" class="fuelsum"></p>
+  <button id="goFuel" class="primary go" style="margin-top:4px">⛽ Directions to nearest fuel</button>
+  <div id="hudFuel" class="hudfuel"></div>
+  <div class="row" style="margin-top:8px"><button id="planNext" class="btn">Plan next fuel stop</button><button id="justFilled" class="btn">I just filled up</button></div>
+  <span class="lbl">Fuel in the tank now</span>
+  <div id="gauge2" class="gauge"></div>
+  <div class="grid3">
+   <label class="field">Tank (L)<input id="tankL2" class="input" type="number" inputmode="decimal" min="2" max="50" step="0.5"></label>
+   <label class="field">L/100 km<input id="useL2" class="input" type="number" inputmode="decimal" min="1" max="20" step="0.1"></label>
+   <label class="field">Reserve (L)<input id="resL2" class="input" type="number" inputmode="decimal" min="0" max="10" step="0.5"></label>
+  </div>
+ </div>
+ <div class="sheetsec">
+  <b>Ride</b>
+  <div class="hudbtns three">
+   <button id="voiceBtn" class="btn big" aria-pressed="true">🔊 Voice</button>
+   <button id="nightBtn" class="btn big">🌙 Night</button>
+   <button id="homeBtn" class="btn big">🏠 Home by…</button>
+  </div>
+  <div id="homeBy" class="homeby hidden"><label for="homeTime">Be back by</label><input id="homeTime" type="time" class="input"><button id="homeGo" class="btn big go">Re-plan</button></div>
+ </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -266,7 +399,7 @@ let destinationPin=null;
 
 function status(message,error=false){$('status').textContent=message;$('status').className=error?'status danger':'status'}
 function label(pos){return pos.map(x=>x.toFixed(5)).join(', ')}
-function setOrigin(p,quiet){S.origin=[p.lat,p.lng];originPin.setLatLng(S.origin);$('start').value=label(S.origin);clearRoutes();if(!quiet)status('Start updated. Ready to plan.')}
+function setOrigin(p,quiet){S.origin=[p.lat,p.lng];originPin.setLatLng(S.origin);$('start').value=label(S.origin);clearRoutes();sync();if(!quiet)status('Start updated. Ready to plan.')}
 function setDestination(p,name){
  S.destination=[p.lat,p.lng];
  if(destinationPin)destinationPin.setLatLng(S.destination);else destinationPin=L.marker(S.destination).addTo(map).bindPopup('Destination');
@@ -278,7 +411,7 @@ $('start').value=label(S.origin);
 
 function changeMode(m){
  S.mode=m;$('tabLoop').classList.toggle('sel',m==='loop');$('tabDest').classList.toggle('sel',m==='destination');
- $('destArea').classList.toggle('hidden',m!=='destination');$('timeArea').classList.toggle('hidden',m!=='loop');
+ $('destArea').classList.toggle('hidden',m!=='destination');$('timeArea').classList.toggle('hidden',m!=='loop');$('dirArea').classList.toggle('hidden',m!=='loop');
  $('heading').textContent=m==='loop'?'Where shall we ride?':'Take the better road.';S.pick=false;clearRoutes();
 }
 $('tabLoop').onclick=()=>changeMode('loop');
@@ -302,15 +435,15 @@ function drawChips(){
 function sync(){
  const p=prefs();$('timeVal').textContent=fmtTime(p.time);$('windVal').textContent=word(p.wind)+' · '+p.wind;
  $('scenicVal').textContent=p.scenic===0?'Off · 0':word(p.scenic)+' · '+p.scenic;
- store.set(PREFS_KEY,{...p,tank:$('tank').value,reserve:$('reserve').value});fuelAdvice();
+ store.set(PREFS_KEY,{...p,origin:S.origin});$('optSum').textContent=optSummary();
 }
-function fuelAdvice(){const tank=Number($('tank').value),reserve=Number($('reserve').value);$('fuelAdvice').textContent=tank>reserve&&reserve>=0?`Conservative leg planning threshold: ${tank-reserve} km (assuming a full tank).`:'Set a range greater than your reserve.'}
-(()=>{const p=store.get(PREFS_KEY,{});if(Number.isFinite(p.time))$('time').value=p.time;if(Number.isFinite(p.wind))$('winding').value=p.wind;if(Number.isFinite(p.scenic))$('scenic').value=p.scenic;if(typeof p.quiet==='boolean')$('quiet').checked=p.quiet;if(p.tank)$('tank').value=p.tank;if(p.reserve)$('reserve').value=p.reserve;if(p.dir===null||Number.isFinite(p.dir))pick.dir=p.dir??null;if(p.avoid)Object.assign(pick.avoid,p.avoid);if(Number.isFinite(p.hills))pick.hills=p.hills})();
+function optSummary(){const p=prefs(),b=[];if(S.mode==='loop')b.push(p.dir==null?'Any direction':'Head '+DIRS.find(d=>d[1]===p.dir)[0]);if(p.quiet)b.push('quiet roads');if(p.hills)b.push(p.hills>0?'hilly':'flatter');const av=AVOIDS.filter(([k])=>p.avoid[k]).map(([,l])=>l.toLowerCase());if(av.length)b.push('no '+av.join(', '));return b.join(' · ')}
+(()=>{const p=store.get(PREFS_KEY,{});if(Number.isFinite(p.time))$('time').value=p.time;if(Number.isFinite(p.wind))$('winding').value=p.wind;if(Number.isFinite(p.scenic))$('scenic').value=p.scenic;if(typeof p.quiet==='boolean')$('quiet').checked=p.quiet;if(Array.isArray(p.origin)&&p.origin.length===2&&p.origin.every(Number.isFinite)){S.origin=p.origin;originPin.setLatLng(S.origin);map.setView(S.origin,10);$('start').value=label(S.origin)}if(p.dir===null||Number.isFinite(p.dir))pick.dir=p.dir??null;if(p.avoid)Object.assign(pick.avoid,p.avoid);if(Number.isFinite(p.hills))pick.hills=p.hills})();
 drawChips();
 (()=>{const d=new Date(Date.now()+15*60000);d.setMinutes(Math.ceil(d.getMinutes()/15)*15,0,0);const z=x=>String(x).padStart(2,'0');$('leaveAt').value=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`})();
 $('leaveAt').addEventListener('change',()=>{if(S.activeRoute)dayPlan(S.activeRoute)});
 const leaveTime=()=>{const t=new Date($('leaveAt').value);return isNaN(t)?new Date():t};
-['time','winding','scenic','quiet','tank','reserve'].forEach(id=>$(id).addEventListener('input',sync));
+['time','winding','scenic','quiet'].forEach(id=>$(id).addEventListener('input',sync));
 sync();
 
 $('locate').onclick=()=>{
@@ -578,9 +711,10 @@ function drawRoute(r,fit=true){
 function select(i){
  S.selected=i;S.baseRoute=S.options[i];drawRoute(S.baseRoute);
  $('options').querySelectorAll('.result').forEach((b,j)=>b.classList.toggle('active',i===j));
- showStats(S.baseRoute);dayPlan(S.baseRoute);$('profile').classList.add('hidden');$('fuelSection').classList.add('hidden');$('resetFuel').classList.add('hidden');
- const threshold=Number($('tank').value)-Number($('reserve').value);
- if(S.baseRoute.km>threshold&&threshold>0)status(`Fuel: this ride (${Math.round(S.baseRoute.km)} km) is longer than your ${threshold} km between fills. Tap “Plan fuel stops”.`);
+ showStats(S.baseRoute);dayPlan(S.baseRoute);$('hillAcc').open=false;$('profile').replaceChildren();$('hillSum').textContent=S.baseRoute.climb!=null?`↗ ${Math.round(S.baseRoute.climb)} m`:'';$('fuelSection').classList.add('hidden');$('resetFuel').classList.add('hidden');
+ stopsHint(S.baseRoute);
+ const rng=nowKm();
+ if(S.baseRoute.km>rng&&rng>0)status(`Fuel: this ride (${Math.round(S.baseRoute.km)} km) is longer than your current range (about ${Math.round(rng)} km before reserve). Open “Fuel & food stops” and tap “Plan fuel stops”.`);
 }
 const pct=x=>Math.round(x*100)+'%';
 function scenicText(r){
@@ -620,6 +754,14 @@ async function addStop(f,button,kind='fuel',quiet=false){
  msg('Calculating road route via '+f.name+'…');
  try{
   const target=[f.lat,f.lon],base=S.activeRoute||S.baseRoute,pts=base.points;
+  if(S.ride&&f.idx==null&&S.gpsPosition){ // riding: go there now from where you are, then rejoin the ride within the next 25 km
+   if(!base.cum)base.cum=cumulative(pts);const R=S.ride,from=Math.max(0,R.i),here=R.here||0;let j=from,bd=Infinity;
+   for(let i=from;i<pts.length-1;i++){if(routeKmAt(base,i)>here+25)break;const d=dist(pts[i],target);if(d<bd){bd=d;j=i}}
+   const lead=await valhalla([S.gpsPosition,target,pts[j]]);
+   const r={...spliceRoute(base,lead,j),stops:[...stopsOf(base).filter(x=>along(base,x.pt).idx>j),{name:f.name,pt:target,kind}],fuel:kind==='fuel'?f.name:base.fuel,fuelPt:kind==='fuel'?target:base.fuelPt};
+   drawRoute(r,false);R.i=-1;R.off=0;hudAlert('');hudMsg(`Heading to ${f.name}, then back onto your ride. ${Math.round(r.km)} km to go.`);
+   return true;
+  }
   let k=f.idx;
   if(k==null){ // leave the route at the point (still ahead of you) closest to the stop, ride there, come back to the same point
    const from=S.ride&&S.ride.i>=0?S.ride.i:(S.gpsPosition?progress(base,S.gpsPosition,-1).i:0);
@@ -630,7 +772,7 @@ async function addStop(f,button,kind='fuel',quiet=false){
   const man=[...shiftMan(base.man,k,add).filter(m=>m.i<=k),...dm,...shiftMan(base.man,k,add).filter(m=>m.i>k)];
   const r={...base,points:[...pts.slice(0,k+1),...detour.points.slice(1),...pts.slice(k+1)],man,km:base.km+detour.km,seconds:base.seconds+detour.seconds+(kind==='food'?0:0),cum:null,
    stops:[...stopsOf(base),{name:f.name,pt:target,kind}],fuel:kind==='fuel'?f.name:base.fuel,fuelPt:kind==='fuel'?target:base.fuelPt,via:base.via};
-  drawRoute(r,!S.ride&&!quiet);showStats(r);$('resetFuel').classList.remove('hidden');dayPlan(r);
+  drawRoute(r,!S.ride&&!quiet);showStats(r);$('resetFuel').classList.remove('hidden');dayPlan(r);if(!S.ride)stopsHint(r);
   if(S.ride){S.ride.i=-1;S.ride.off=0;hudMsg(`Stop added: ${f.name}. ${Math.round(r.km)} km to go.`)}
   else if(!quiet)status(`Stop added: ${f.name} (+${detour.km.toFixed(1)} km detour, total ${Math.round(r.km)} km). Check opening hours.`);
   return true;
@@ -655,35 +797,43 @@ $('fuelBtn').onclick=async()=>{
  catch(e){status('Fuel lookup: '+e.message,true);$('fuelList').textContent='No verified stations available. Check another fuel source before riding.'}
  finally{$('fuelBtn').disabled=false}
 };
+function stopsHint(r){const rng=nowKm(),el=$('stopsSum');const n=stopsOf(r).length;el.classList.toggle('warn',r.km>rng&&!n);el.textContent=n?`${n} stop${n>1?'s':''} added`:r.km>rng?'Longer than your range: plan a stop':'Fits your fuel range'}
+async function stationsAlong(r){
+ const L=routeLineCoords(r,120);
+ const data=await overpass(`[out:json][timeout:40];(node["amenity"="fuel"](around:2500,${L});way["amenity"="fuel"](around:2500,${L}););out center 200;`,45000);
+ return (data.elements||[]).map(x=>({name:x.tags?.name||x.tags?.brand||'Petrol station',lat:x.lat??x.center?.lat,lon:x.lon??x.center?.lon,hours:x.tags?.opening_hours||'Hours unknown'}))
+  .filter(x=>Number.isFinite(x.lat)).map(x=>({...x,...along(r,[x.lat,x.lon])})).filter(x=>x.off<=2.5);
+}
+function fuelLegs(st,r,fromKm,firstRange,range){ // greedy: go as far as is comfortable on each tank
+ const plan=[];let pos=fromKm,lim=firstRange,gap=false;
+ while(r.km-pos>lim){
+  const cand=st.filter(x=>x.km>pos+.3&&x.km<=pos+lim);
+  const c=cand.filter(x=>x.km>pos+lim*.35).sort((a,b)=>(b.km-b.off*3)-(a.km-a.off*3))[0]||cand.sort((a,b)=>b.km-a.km)[0];
+  if(!c){gap=true;break}plan.push(c);pos=c.km;lim=range;if(plan.length>12)break;
+ }
+ return {plan,gap};
+}
 $('planFuel').onclick=async()=>{
  const r=S.activeRoute||S.baseRoute;if(!r||S.busy)return;
- const range=Number($('tank').value)-Number($('reserve').value);
- stopsPanel('Planned fuel stops',`Based on ${range} km between fills (tank range minus reserve), starting with a full tank.`);
- if(!(range>20)){$('fuelList').textContent='Set your tank range and reserve below first.';return}
- if(r.km<=range){$('fuelList').textContent=`No stop needed: the ride is ${Math.round(r.km)} km. Start with a full tank.`;return}
+ const first=nowKm(),range=legKm(),b=bike();
+ stopsPanel('Planned fuel stops',`Starting with ${Math.round(b.lvl*100)}% in the tank (about ${Math.round(first)} km before reserve), then ${Math.round(range)} km per full tank.`);
+ if(!(range>20)){$('fuelList').textContent='Set your tank size and consumption in “Fuel management” first.';return}
+ if(r.km<=first){$('fuelList').textContent=`No stop needed: the ride is ${Math.round(r.km)} km and you have about ${Math.round(first)} km before reserve.`;return}
  $('planFuel').disabled=true;status('Finding petrol stations along the route…');
  try{
-  const L=routeLineCoords(r,120);
-  const data=await overpass(`[out:json][timeout:40];(node["amenity"="fuel"](around:2500,${L});way["amenity"="fuel"](around:2500,${L}););out center 200;`,45000);
-  const st=(data.elements||[]).map(x=>({name:x.tags?.name||x.tags?.brand||'Petrol station',lat:x.lat??x.center?.lat,lon:x.lon??x.center?.lon,hours:x.tags?.opening_hours||'Hours unknown'}))
-   .filter(x=>Number.isFinite(x.lat)).map(x=>({...x,...along(r,[x.lat,x.lon])})).filter(x=>x.off<=2.5);
-  const plan=[];let pos=0,gap=false;
-  while(r.km-pos>range){
-   const c=st.filter(x=>x.km>pos+range*.35&&x.km<=pos+range).sort((a,b)=>(b.km-b.off*3)-(a.km-a.off*3))[0];
-   if(!c){gap=true;break}plan.push(c);pos=c.km;
-  }
+  const st=await stationsAlong(r),{plan,gap}=fuelLegs(st,r,0,first,range);
   const box=$('fuelList');
-  if(!plan.length){box.textContent='No mapped petrol stations near the route within range. Check another source, or choose a shorter ride.';return}
+  if(!plan.length){box.textContent=first<5?'Your tank is nearly empty: use “Nearest fuel” before you set off.':'No mapped petrol stations near the route within range. Check another source, or choose a shorter ride.';return}
   for(const f of plan){
-   const b=document.createElement('div');b.className='fuelitem';
+   const d=document.createElement('div');d.className='fuelitem';
    const t=document.createElement('strong');t.textContent=`${f.name} · at about km ${Math.round(f.km)}`;
-   const sm=document.createElement('small');sm.textContent=`${f.off<.2?'On the route':f.off.toFixed(1)+' km off the route'} · ${f.hours}`;b.append(t,sm);box.append(b);
+   const sm=document.createElement('small');sm.textContent=`${f.off<.2?'On the route':f.off.toFixed(1)+' km off the route'} · ${f.hours}`;d.append(t,sm);box.append(d);
   }
   if(gap){const w=document.createElement('p');w.className='caption danger';w.textContent='Warning: part of this ride has no mapped station within range. Plan fuel another way.';box.append(w)}
   const all=document.createElement('button');all.className='primary go';all.textContent=`Add ${plan.length>1?'these '+plan.length+' stops':'this stop'} to the route`;
   all.onclick=async()=>{ // add from the last stop backwards so earlier positions stay valid
    if(S.busy)return;S.busy=true;all.disabled=true;
-   try{for(const f of [...plan].sort((a,b)=>b.idx-a.idx)){await addStop(f,null,'fuel',true);await sleep(900)}status(`Added ${plan.length} fuel stop${plan.length>1?'s':''}. Check opening hours before you go.`);all.remove()}
+   try{for(const f of [...plan].sort((a,b)=>b.idx-a.idx)){await addStop(f,null,'fuel',true);await sleep(900)}status(`Added ${plan.length} fuel stop${plan.length>1?'s':''}. Check opening hours before you go.`);stopsHint(S.activeRoute);all.remove()}
    finally{S.busy=false}
   };
   box.append(all);status('Fuel stops planned.');
@@ -780,13 +930,14 @@ $('share').onclick=()=>{const r=S.activeRoute||S.baseRoute;if(r)sendRoute(r,$('s
 
 /* ---------- Saved rides ---------- */
 const savedRides=()=>store.get(SAVED_KEY,[]);
+$('saveToggle').onclick=()=>{$('saveRow').classList.toggle('hidden');if(!$('saveRow').classList.contains('hidden'))$('saveName').focus()};
 $('saveBtn').onclick=()=>{
  const r=S.activeRoute||S.baseRoute;if(!r)return;
  const name=($('saveName').value.trim()||routeName(r)).slice(0,60);
  const list=savedRides();
  list.unshift({id:Date.now().toString(36),name,created:new Date().toISOString(),mode:r.mode,km:r.km,seconds:r.seconds,bend:r.bend,scenic:r.scenic,sc:r.sc,via:r.via,fuel:r.fuel,fuelPt:r.fuelPt,stops:stopsOf(r),repeat:r.repeat||0,man:r.man||[],shape:encode6(r.points)});
  if(!store.set(SAVED_KEY,list)){status('Could not save — this browser’s storage is full or blocked.',true);return}
- $('saveName').value='';renderSaved();status(`Saved “${name}”.`);
+ $('saveName').value='';$('saveRow').classList.add('hidden');renderSaved();status(`Saved “${name}”. Find it under “Saved rides”.`);
 };
 function openSaved(item){
  const r={...item,points:decode6(item.shape),tag:'Saved ride'};
@@ -797,7 +948,7 @@ function openSaved(item){
  status(`Opened “${item.name}”.`);$('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function renderSaved(){
- const list=savedRides(),box=$('savedList');box.replaceChildren();$('savedCard').classList.toggle('hidden',!list.length);
+ const list=savedRides(),box=$('savedList');box.replaceChildren();$('savedCard').classList.toggle('hidden',!list.length);$('savedSum').textContent=list.length+' ride'+(list.length===1?'':'s');
  for(const item of list){
   const d=document.createElement('div');d.className='saved';
   const t=document.createElement('strong');t.textContent=item.name;
@@ -816,16 +967,21 @@ function renderSaved(){
 renderSaved();
 
 /* ---------- Ride mode ---------- */
-function progress(r,pos,last){
+function progress(r,pos,last,maxKm=Infinity){
+ // maxKm: furthest along the route (km) the rider can plausibly be, from the distance actually ridden.
+ // Stops a round trip from "jumping" to the return leg that passes near the start.
  const pts=r.points,n=pts.length;if(!r.cum)r.cum=cumulative(pts);
  if(n<2)return {i:0,t:0,d:dist(pos,pts[0])};
- let lo=0,hi=n-1;if(last>=0){lo=Math.max(0,last-25);hi=Math.min(n-1,last+800)}
+ const total=r.cum[n-1],kmAt=i=>r.cum[i]*r.km/Math.max(total,.001);
+ let capI=n-1;if(Number.isFinite(maxKm)){const lim=Math.max(maxKm,last>=0?kmAt(last)+2:0);let a=0,b=n-1;while(a<b){const m=(a+b+1)>>1;if(kmAt(m)<=lim)a=m;else b=m-1}capI=Math.max(1,a+1)}
+ let lo=0,hi=Math.min(n-1,capI);if(last>=0){lo=Math.max(0,last-25);hi=Math.min(hi,last+800);if(hi<=lo)hi=Math.min(n-1,lo+1)}
  let best={i:lo,t:0,d:Infinity};
  for(let i=lo;i<hi;i++){const s=segDist(pos,pts[i],pts[i+1]);if(s.d<best.d)best={i,t:s.t,d:s.d}}
- if(last<0){ // round trips start and finish at the same place: take the earliest close match
-  for(let i=0;i<n-1;i++){const s=segDist(pos,pts[i],pts[i+1]);if(s.d<=Math.max(best.d+.05,.5)){best={i,t:s.t,d:s.d};break}}
+ if(last<0){
+  if(best.d>1.5){for(let i=0;i<n-1;i++){const s=segDist(pos,pts[i],pts[i+1]);if(s.d<best.d)best={i,t:s.t,d:s.d}}} // joined somewhere unexpected
+  else for(let i=0;i<hi;i++){const s=segDist(pos,pts[i],pts[i+1]);if(s.d<=Math.max(best.d+.05,.5)){best={i,t:s.t,d:s.d};break}} // earliest close match
  }else if(best.d>.2){ // off our window: have we rejoined further along?
-  for(let i=hi;i<n-1;i++){const s=segDist(pos,pts[i],pts[i+1]);if(s.d<.08)return {i,t:s.t,d:s.d}}
+  for(let i=hi;i<Math.min(n-1,capI);i++){const s=segDist(pos,pts[i],pts[i+1]);if(s.d<.08)return {i,t:s.t,d:s.d}}
  }
  return best;
 }
@@ -892,7 +1048,7 @@ function logGpx(e){
  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="RideLoop" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xmlEsc(name)}</name></metadata><trk><name>${xmlEsc(name)}</name><trkseg>${tp}</trkseg></trk></gpx>`;
 }
 function renderLog(){
- const list=store.get(LOG_KEY,[]),box=$('logList');box.replaceChildren();$('logCard').classList.toggle('hidden',!list.length);
+ const list=store.get(LOG_KEY,[]),box=$('logList');box.replaceChildren();$('logCard').classList.toggle('hidden',!list.length);$('logSum').textContent=list.length+' ride'+(list.length===1?'':'s');
  for(const e of list){
   const d=document.createElement('div');d.className='saved';
   const t=document.createElement('strong');t.textContent=new Date(e.date).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
@@ -918,8 +1074,8 @@ function spliceRoute(r,lead,j){
 $('startRide').onclick=async()=>{
  const r=S.activeRoute||S.baseRoute;if(!r||S.ride)return;
  if(!navigator.geolocation){status('GPS is not available in this browser.',true);return}
- S.ride={i:-1,t:0,along:0,off:0,follow:true,spoken:new Set(),log:{pts:[],t:[],km:0,max:0,moving:0}};S.nightManual=false;
- document.body.classList.add('riding');$('hud').classList.remove('hidden');$('hudFuel').replaceChildren();$('recenter').classList.add('hidden');$('homeBy').classList.add('hidden');
+ S.ride={i:-1,t:0,along:0,off:0,here:0,follow:true,spoken:new Set(),log:{pts:[],t:[],km:0,max:0,moving:0},lvlFill:bike().lvl,kmFill:0,fullAtKm:bike().lvl>=.99?0:null,fuelDone:new Set(),fuelAt:null};S.nightManual=false;
+ document.body.classList.add('riding');$('hud').classList.remove('hidden');$('hudFuel').replaceChildren();$('recenter').classList.add('hidden');$('homeBy').classList.add('hidden');closeMenu();$('fillCard').classList.add('hidden');
  setVoice(voice.on);say('Ride started');
  hudAlert('');hudMsg('Waiting for GPS…');setTimeout(()=>{map.invalidateSize();hudSize()},60);
  await keepAwake();hudMsg('Waiting for GPS… '+(S.wakeNote||''));
@@ -928,7 +1084,7 @@ $('startRide').onclick=async()=>{
 };
 function endRide(){
  if(S.gpsWatch!==null)navigator.geolocation.clearWatch(S.gpsWatch);S.gpsWatch=null;
- const e=saveLog();S.ride=null;releaseWake();try{speechSynthesis.cancel()}catch{}
+ const e=saveLog();S.ride=null;closeMenu();$('fillCard').classList.add('hidden');saveBikes();updateFuelUI();releaseWake();try{speechSynthesis.cancel()}catch{}
  document.body.classList.remove('riding');setNight(false);$('hud').classList.add('hidden');$('turnBar').classList.add('hidden');$('camBar').classList.add('hidden');hudAlert('');
  setTimeout(()=>{map.invalidateSize();if(S.routeLayer)map.fitBounds(S.routeLayer.getBounds(),{padding:[25,25]})},60);
  status(e?`Ride ended and logged: ${e.km.toFixed(1)} km in ${fmtTime(e.secs/60)}. See “Ride log”.`:'Ride ended.');
@@ -953,7 +1109,7 @@ function onFix(p){
  if(!S.gpsMarker)S.gpsMarker=L.circleMarker(pos,{radius:9,color:'#fff',weight:3,fillColor:'#1667c8',fillOpacity:1}).addTo(map);else S.gpsMarker.setLatLng(pos);
  const R=S.ride,r=S.activeRoute;if(!R||!r)return;
  logFix(p);if(!R.nightChecked){R.nightChecked=true;autoNight(pos)}
- const m=progress(r,pos,R.i);
+ const m=progress(r,pos,R.i,R.log.km*1.3+3);
  if(R.i<0||m.d<=.2){R.i=m.i;R.t=m.t;R.along=r.cum[m.i]+m.t*(r.cum[m.i+1]-r.cum[m.i]);}
  R.off=m.d>.2?R.off+1:0;
  const total=r.cum[r.cum.length-1],scale=r.km/Math.max(total,.001),leftKm=Math.max(0,(total-R.along)*scale),leftSec=r.seconds*leftKm/Math.max(r.km,.001);
@@ -961,8 +1117,8 @@ function onFix(p){
  $('hudLeft').textContent=leftKm<10?leftKm.toFixed(1):Math.round(leftKm);
  $('hudEta').textContent=new Date(Date.now()+leftSec*1000).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
  $('hudTime').textContent=fmtTime(leftSec/60).replace(' ','');
- const here=turnHint(r,R);camCheck(r,here);
- if(leftKm<.3&&R.along>total*.8){if(!R.arrived){R.arrived=true;say('You have arrived. Enjoy the rest of your day.')}hudAlert('🏁 You’ve arrived. Enjoy the ride!',true)}
+ const here=turnHint(r,R);R.here=here;camCheck(r,here);fuelTick(r,pos,here);
+ if(leftKm<.3&&R.along>total*.8&&R.log.km>=r.km*.5){if(!R.arrived){R.arrived=true;say('You have arrived. Enjoy the rest of your day.')}hudAlert('🏁 You’ve arrived. Enjoy the ride!',true)}
  else if(R.off>=3){if(!R.offSaid){R.offSaid=true;say('You are off the planned route')}hudAlert(`Off route · ${m.d.toFixed(1)} km from the planned road`,false,true)}
  else{R.offSaid=false;hudAlert('')}
  hudMsg(`GPS ±${Math.round(p.coords.accuracy)} m${p.coords.speed>0?` · ${Math.round(p.coords.speed*3.6)} km/h`:''} · logged ${R.log.km.toFixed(1)} km${S.wake?'':' · '+(S.wakeNote||'')}`);
@@ -999,18 +1155,84 @@ $('homeGo').onclick=async()=>{
   }
   let pick=options.sort((a,b)=>b.seconds-a.seconds)[0];
   if(!pick){const d=await valhalla([pos,end]);pick={...r,points:d.points,man:d.man,km:d.km,seconds:d.seconds,cum:null};if(d.seconds>avail)hudMsg(`Even the direct way takes ${fmtTime(d.seconds/60)} — you'll be about ${fmtTime((d.seconds-avail)/60)} late.`)}
-  drawRoute(pick,false);R.i=-1;R.off=0;$('homeBy').classList.add('hidden');hudSize();
+  drawRoute(pick,false);R.i=-1;R.off=0;$('homeBy').classList.add('hidden');closeMenu();hudSize();
   const eta=new Date(Date.now()+pick.seconds*1000);if(pick.seconds<=avail)hudMsg(`Re-planned: ${Math.round(pick.km)} km, home about ${clock(eta)}.`);
   say(`Route shortened. Arriving about ${clock(eta)}`);
  }catch(e){hudMsg('Could not re-plan: '+e.message)}
  finally{S.busy=false;$('homeGo').disabled=false}
 };
-$('hudFuelBtn').onclick=async()=>{
- const box=$('hudFuel');if(box.childElementCount){box.replaceChildren();hudSize();return}
- $('hudFuelBtn').disabled=true;hudMsg('Looking for petrol stations near you…');
- try{renderFuel(box,await findFuel(geoPos()),()=>{box.replaceChildren();hudSize()});hudMsg('Pull over safely, then tap a station to add it.')}
- catch(e){hudMsg('Fuel lookup: '+e.message)}
- finally{$('hudFuelBtn').disabled=false;hudSize()}
+/* ---------- Ride menu, fuel tracking and fill-ups ---------- */
+function openMenu(){$('menuSheet').classList.remove('hidden');$('scrim').classList.remove('hidden');updateFuelUI()}
+function closeMenu(){$('menuSheet').classList.add('hidden');$('scrim').classList.add('hidden')}
+$('menuBtn').onclick=openMenu;$('menuClose').onclick=closeMenu;$('scrim').onclick=closeMenu;
+const spokenKm=t=>t.replace(/(\d) km/g,'$1 kilometres').replace(/(\d) m\b/g,'$1 metres');
+const ptKey=p=>p[0].toFixed(4)+','+p[1].toFixed(4);
+function fuelAhead(r,here){
+ const R=S.ride;if(!R)return null;
+ if(R.fuelRoute!==r){R.fuelRoute=r;R.fuelStops=stopsOf(r).filter(s=>s.kind==='fuel').map(s=>({...s,...along(r,s.pt),key:ptKey(s.pt)}))}
+ return R.fuelStops.filter(s=>s.km>here-.1&&!R.fuelDone.has(s.key)).sort((a,b)=>a.km-b.km)[0]||null;
+}
+function fuelTick(r,pos,here){
+ const R=S.ride,b=bike();if(!R)return;
+ b.lvl=Math.max(0,Math.min(1,R.lvlFill-(R.log.km-R.kmFill)*b.use/100/b.tankL));
+ if(R.log.pts.length%20===0)saveBikes();
+ const rng=nowKm(),nx=fuelAhead(r,here),toNext=nx?Math.max(0,nx.km-here):null;
+ $('hudTank').textContent=`⛽ ~${Math.round(rng)} km before reserve`+(nx?` · next fuel in ${fmtDist(toNext)}`:'');
+ const low=rng<35&&!(nx&&toNext<=rng);$('hudTank').classList.toggle('low',low);
+ if(low&&!R.lowSaid){R.lowSaid=true;say(`Fuel is getting low. About ${Math.round(rng)} kilometres before reserve. Pull over and open the menu for the nearest fuel.`)}
+ // arrived at a fuel stop?
+ for(const st of stopsOf(r)){
+  if(st.kind!=='fuel')continue;const k=ptKey(st.pt);
+  if(R.fuelDone.has(k)||R.fuelAt===k)continue;
+  if(dist(pos,st.pt)<.12){R.fuelAt=k;R.fuelAtPt=st.pt;R.fuelNagged=false;showFill(st.name);say(`You've reached ${st.name}. When you've filled up, tap Filled to full, so I can work out your next fuel stop.`)}
+ }
+ if(R.fuelAt&&R.fuelAtPt&&!R.fuelDone.has(R.fuelAt)&&!R.fuelNagged&&dist(pos,R.fuelAtPt)>.6){R.fuelNagged=true;say('Did you fill up? When it is safe, pull over and log your fuel so I can plan your next stop.')}
+ if(R.fuelAt&&R.fuelAtPt&&!R.fuelDone.has(R.fuelAt)&&$('fillCard').classList.contains('hidden')&&dist(pos,R.fuelAtPt)<.12)$('fillCard').classList.remove('hidden');
+}
+function showFill(name){$('fillTitle').textContent=`⛽ At ${name}?`;$('fillLitres').value='';$('fillNote').replaceChildren();$('fillCard').classList.remove('hidden')}
+function fillDone(newLvl,litres,full){
+ const R=S.ride,b=bike();
+ let learn=null;
+ if(R&&full&&litres>0&&R.fullAtKm!=null){const km=R.log.km-R.fullAtKm;if(km>=40){const u=+(litres/km*100).toFixed(1);if(u>=1.5&&u<=15&&Math.abs(u-b.use)>=.2)learn=u}}
+ if(R&&full)R.fullAtKm=R.log.km;
+ setLevel(newLvl);
+ if(R){if(R.fuelAt)R.fuelDone.add(R.fuelAt);R.fuelNagged=false}
+ if(learn){
+  const note=$('fillNote');note.replaceChildren(`Since your last full tank you used about ${learn} L/100 km (your setting is ${b.use}).`);
+  const yes=document.createElement('button');yes.className='btn go wide fillcard-learn';yes.textContent=`Use ${learn} L/100 km from now on`;yes.onclick=()=>{b.use=learn;saveBikes();updateFuelUI();$('fillCard').classList.add('hidden');planNextFuel()};
+  note.append(yes);
+ }else $('fillCard').classList.add('hidden');
+ if(!learn)planNextFuel();
+}
+$('fillFull').onclick=()=>fillDone(1,Number($('fillLitres').value)||0,true);
+$('fillAdd').onclick=()=>{const l=Number($('fillLitres').value);if(!(l>0)){$('fillLitres').focus();return}fillDone(Math.min(1,bike().lvl+l/bike().tankL),l,false)};
+$('fillSkip').onclick=()=>{const R=S.ride;if(R&&R.fuelAt)R.fuelDone.add(R.fuelAt);$('fillCard').classList.add('hidden')};
+$('justFilled').onclick=()=>{const R=S.ride;closeMenu();if(R){R.fuelAt='manual'+Date.now();R.fuelAtPt=null}showFill('the servo')};
+async function planNextFuel(){
+ const r=S.activeRoute,R=S.ride;if(!r||!R)return;
+ const here=R.here||0,left=Math.max(0,r.km-here),rng=nowKm(),nx=fuelAhead(r,here);
+ const tell=t=>{hudMsg(t);say(spokenKm(t))};
+ if(left<=rng){tell(`No more fuel stops needed: ${Math.round(left)} km to go, about ${Math.round(rng)} km before reserve.`);return}
+ if(nx&&nx.km-here<=rng){tell(`Next fuel stop: ${nx.name}, in ${fmtDist(Math.max(0,nx.km-here))}.`);return}
+ hudMsg('Working out your next fuel stop…');
+ try{
+  const st=await stationsAlong(r),{plan}=fuelLegs(st,r,here,rng,legKm());
+  if(!plan.length){hudMsg('No mapped petrol station on the route within your range. Use the menu to find the nearest fuel.');say('No fuel station on the route within your range. Check the menu for the nearest fuel.');return}
+  const f=plan[0];await addStop(f,null,'fuel',true);
+  tell(`Next fuel stop added: ${f.name}, in about ${Math.round(Math.max(0,f.km-here))} km.`);
+ }catch(e){hudMsg('Could not plan the next fuel stop: '+e.message)}
+}
+$('planNext').onclick=()=>{closeMenu();planNextFuel()};
+$('goFuel').onclick=async()=>{
+ const btn=$('goFuel'),box=$('hudFuel'),pos=geoPos();if(!pos||S.busy)return;
+ btn.disabled=true;btn.textContent='Finding the nearest fuel…';box.replaceChildren();
+ try{
+  const items=await findFuel(pos),f=items[0];
+  const ok=await addFuel(f,null);
+  if(ok){closeMenu();say(spokenKm(`Heading to ${f.name}, about ${fmtDist(f.distance)} away.`))}
+  if(items.length>1){const h=document.createElement('p');h.className='caption';h.textContent=ok?`Going to ${f.name}. Other stations nearby (tap to go there instead):`:'Petrol stations nearby (tap to go there):';box.append(h);const list=document.createElement('div');box.append(list);renderFuel(list,items.slice(1),()=>{closeMenu();box.replaceChildren()})}
+ }catch(e){box.textContent='Fuel lookup: '+e.message}
+ finally{btn.disabled=false;btn.textContent='⛽ Directions to nearest fuel'}
 };
 
 /* ---------- Hills (Open-Meteo elevation, free) ---------- */
@@ -1022,17 +1244,17 @@ async function elevation(r){
  const e=(await res.json()).elevation||[];let climb=0;for(let i=1;i<e.length;i++)if(e[i]>e[i-1])climb+=e[i]-e[i-1];
  r.elev=e;r.climb=climb;return e;
 }
-$('hillBtn').onclick=async()=>{
+async function loadHills(){
  const r=S.activeRoute||S.baseRoute,box=$('profile');if(!r)return;
- if(!box.classList.contains('hidden')){box.classList.add('hidden');return}
- box.classList.remove('hidden');box.className='profile dayplan';box.textContent='Loading the hills profile…';
+ box.textContent='Loading the hills profile…';
  try{
   const e=await elevation(r),mn=Math.min(...e),mx=Math.max(...e),W=300,H=80,sp=Math.max(30,mx-mn);
   const xy=e.map((v,i)=>`${(i/(e.length-1)*W).toFixed(1)},${(H-4-(v-mn)/sp*(H-12)).toFixed(1)}`).join(' ');
-  box.innerHTML=`<b>Hills:</b> ↗ ${Math.round(r.climb)} m of climbing · highest ${Math.round(mx)} m · lowest ${Math.round(mn)} m<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Elevation profile"><polygon points="0,${H} ${xy} ${W},${H}" fill="#cfe5d8"/><polyline points="${xy}" fill="none" stroke="#17a05d" stroke-width="2"/></svg><span class="muted">0 km → ${Math.round(r.km)} km · Elevation © Open-Meteo.com (Copernicus DEM)</span>`;
-  showStats(r);renderOptions();if(S.selected!=null)$('options').querySelectorAll('.result').forEach((b,j)=>b.classList.toggle('active',S.selected===j));
+  box.innerHTML=`<b>↗ ${Math.round(r.climb)} m of climbing</b> · highest ${Math.round(mx)} m · lowest ${Math.round(mn)} m<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Elevation profile"><polygon points="0,${H} ${xy} ${W},${H}" fill="#cfe5d8"/><polyline points="${xy}" fill="none" stroke="#17a05d" stroke-width="2"/></svg><span class="muted">0 km → ${Math.round(r.km)} km · Elevation © Open-Meteo.com (Copernicus DEM)</span>`;
+  $('hillSum').textContent=`↗ ${Math.round(r.climb)} m`;showStats(r);renderOptions();if(S.selected!=null)$('options').querySelectorAll('.result').forEach((b,j)=>b.classList.toggle('active',S.selected===j));
  }catch(err){box.textContent='Hills profile unavailable right now ('+err.message+').'}
-};
+}
+$('hillAcc').addEventListener('toggle',()=>{if($('hillAcc').open&&!$('profile').childElementCount)loadHills()});
 
 /* ---------- Share link (rebuilds the same route on another phone) ---------- */
 function planOf(r){return {m:r.mode||S.mode,p:r.points.length?[r.points[0],...(r.via||[]),r.points[r.points.length-1]].map(x=>[+x[0].toFixed(5),+x[1].toFixed(5)]):[],s:stopsOf(r).map(x=>({n:x.name,p:[+x.pt[0].toFixed(5),+x.pt[1].toFixed(5)],k:x.kind})),a:prefs().avoid,q:prefs().quiet}}
@@ -1083,7 +1305,7 @@ $('gpxFile').onchange=async e=>{
 /* ---------- Favourite roads ---------- */
 const favs={list:store.get('rideloop.favs',[]),on:store.get('rideloop.favsOn',true),adding:false};
 function renderFavs(){
- const box=$('favList');box.replaceChildren();$('favToggle').textContent='Use in routes: '+(favs.on?'on':'off');$('favToggle').setAttribute('aria-pressed',favs.on);
+ const box=$('favList');box.replaceChildren();$('favSum').textContent=favs.list.length?favs.list.length+' pinned':'';$('favToggle').textContent='Use in routes: '+(favs.on?'on':'off');$('favToggle').setAttribute('aria-pressed',favs.on);
  favs.list.forEach((f,i)=>{const d=document.createElement('div');d.className='saved';const t=document.createElement('strong');t.textContent='📍 '+f.name;const row=document.createElement('div');row.className='row';
   const show=document.createElement('button');show.className='btn';show.textContent='Show';show.onclick=()=>map.setView(f.pt,14);
   const del=document.createElement('button');del.className='btn';del.textContent='Remove';del.onclick=()=>{favs.list.splice(i,1);store.set('rideloop.favs',favs.list);renderFavs()};
@@ -1099,13 +1321,46 @@ async function addFav(ll){
 map.on('click',e=>{if(favs.adding){addFav(e.latlng)}});
 renderFavs();
 
-/* ---------- Bike profiles ---------- */
-const bikes={list:store.get('rideloop.bikes',[{name:'My bike',tank:Number($('tank').value)||250,reserve:Number($('reserve').value)||50}]),cur:store.get('rideloop.bike',0)};
-function renderBikes(){const sel=$('bikeSel');sel.replaceChildren();bikes.list.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.name;sel.append(o)});if(bikes.cur>=bikes.list.length)bikes.cur=0;sel.value=bikes.cur;const b=bikes.list[bikes.cur];$('tank').value=b.tank;$('reserve').value=b.reserve;fuelAdvice()}
+/* ---------- Fuel management: bikes with tank size, consumption and current level (metric) ---------- */
+function migrateBike(b){
+ if(b&&Number(b.tankL)>0)return {name:b.name||'My bike',tankL:+b.tankL,use:+b.use||5.5,resL:Number.isFinite(+b.resL)?+b.resL:3,lvl:Number.isFinite(+b.lvl)?Math.max(0,Math.min(1,+b.lvl)):1};
+ const tankKm=Number(b&&b.tank)||250,resKm=Number(b&&b.reserve)||50,tankL=15,use=+(tankL/tankKm*100).toFixed(1); // older versions stored km only
+ return {name:(b&&b.name)||'My bike',tankL,use,resL:+(resKm*use/100).toFixed(1),lvl:1};
+}
+const bikes={list:store.get('rideloop.bikes',[{name:'My bike',tankL:15,use:5.5,resL:3,lvl:1}]).map(migrateBike),cur:store.get('rideloop.bike',0)};
+if(!bikes.list.length)bikes.list.push(migrateBike({name:'My bike',tankL:15}));
+function bike(){if(!(bikes.cur>=0&&bikes.cur<bikes.list.length))bikes.cur=0;return bikes.list[bikes.cur]}
+function fullKm(b=bike()){return b.tankL*100/Math.max(.5,b.use)}
+function legKm(b=bike()){return Math.max(0,(b.tankL-b.resL)*100/Math.max(.5,b.use))}
+function nowKm(b=bike()){return Math.max(0,(b.tankL*b.lvl-b.resL)*100/Math.max(.5,b.use))}
 function saveBikes(){store.set('rideloop.bikes',bikes.list);store.set('rideloop.bike',bikes.cur)}
+const LEVELS=[['Full',1],['¾',.75],['½',.5],['¼',.25],['Low',.1]];
+function setLevel(v,fromSlider){
+ const b=bike();b.lvl=Math.max(0,Math.min(1,v));const R=S.ride;if(R){R.lvlFill=b.lvl;R.kmFill=R.log.km;R.lowSaid=false;if(b.lvl>=.99)R.fullAtKm=R.fullAtKm??R.log.km}
+ saveBikes();updateFuelUI(fromSlider);
+}
+function renderGauge(box){
+ const b=bike();box.replaceChildren();const chips=document.createElement('div');chips.className='chips';
+ for(const [l,v] of LEVELS){const c=document.createElement('button');c.type='button';c.className='chip';c.textContent=l;c.dataset.v=v;c.onclick=()=>setLevel(v);chips.append(c)}
+ const rg=document.createElement('input');rg.type='range';rg.className='range';rg.min=0;rg.max=100;rg.step=5;rg.setAttribute('aria-label','Fuel level, percent of the tank');rg.oninput=()=>setLevel(rg.value/100,true);
+ box.append(chips,rg);
+}
+function fuelText(){const b=bike();return `${Math.round(b.lvl*100)}% in the tank ≈ ${Math.round(nowKm())} km before your ${b.resL} L reserve. A full tank ≈ ${Math.round(fullKm())} km (${Math.round(legKm())} km between fills).`}
+const FUEL_FIELDS=[['tankL','tankL',2,50],['useL','use',1,20],['resL','resL',0,10]];
+function updateFuelUI(fromSlider){
+ const b=bike(),low=nowKm()<40;
+ for(const id of ['fuelAdvice','menuFuel']){const el=$(id);el.textContent=fuelText();el.classList.toggle('low',low)}
+ $('fuelSum').textContent=`${b.name} · ~${Math.round(nowKm())} km range`;$('fuelSum').classList.toggle('warn',low);
+ for(const [id,k] of FUEL_FIELDS)for(const el of [$(id),$(id+'2')])if(el!==document.activeElement)el.value=b[k];
+ for(const g of ['gauge1','gauge2']){const box=$(g);if(!box.firstChild)renderGauge(box);
+  box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',Math.abs(b.lvl-Number(c.dataset.v))<.03));
+  const rg=box.querySelector('input');if(!fromSlider||rg!==document.activeElement)rg.value=Math.round(b.lvl*100)}
+ if(S.activeRoute&&!S.ride)stopsHint(S.activeRoute);
+}
+for(const [id,k,mn,mx] of FUEL_FIELDS)for(const el of [$(id),$(id+'2')])el.addEventListener('input',()=>{const v=Number(el.value);if(!(Number.isFinite(v)&&v>=mn&&v<=mx&&el.value!==''))return;const b=bike();if(k==='resL'&&v>=b.tankL)return;if(k==='tankL'&&b.resL>=v)return;b[k]=v;saveBikes();updateFuelUI()});
+function renderBikes(){const sel=$('bikeSel');sel.replaceChildren();bikes.list.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.name;sel.append(o)});bike();sel.value=bikes.cur;updateFuelUI()}
 $('bikeSel').onchange=()=>{bikes.cur=Number($('bikeSel').value);saveBikes();renderBikes()};
-['tank','reserve'].forEach(id=>$(id).addEventListener('input',()=>{const b=bikes.list[bikes.cur];b.tank=Number($('tank').value);b.reserve=Number($('reserve').value);saveBikes()}));
-$('bikeAdd').onclick=()=>{const name=(prompt('Name for this bike (e.g. Street Triple):')||'').trim().slice(0,30);if(!name)return;bikes.list.push({name,tank:Number($('tank').value),reserve:Number($('reserve').value)});bikes.cur=bikes.list.length-1;saveBikes();renderBikes()};
+$('bikeAdd').onclick=()=>{const name=(prompt('Name for this bike (e.g. Street Triple):')||'').trim().slice(0,30);if(!name)return;const b=bike();bikes.list.push({name,tankL:b.tankL,use:b.use,resL:b.resL,lvl:1});bikes.cur=bikes.list.length-1;saveBikes();renderBikes();status(`Added ${name}. Set its tank size and consumption.`)};
 $('bikeDel').onclick=()=>{if(bikes.list.length<2){status('Keep at least one bike.',true);return}bikes.list.splice(bikes.cur,1);bikes.cur=0;saveBikes();renderBikes()};
 renderBikes();
 
@@ -1124,6 +1379,23 @@ renderLog();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('tileInfo').onclick=async()=>{try{const c=await caches.open('rideloop-tiles-v1');const k=await c.keys();$('tileMsg').textContent=`${k.length} map tiles saved on this phone.`}catch{$('tileMsg').textContent='Offline map storage isn’t available in this browser.'}};
 $('tileClear').onclick=async()=>{try{await caches.delete('rideloop-tiles-v1');$('tileMsg').textContent='Saved map cleared.'}catch{}};
+
+/* ---------- Quick start (first screen of each new session) ---------- */
+const QS=[['qTime','time','timeVal','qTimeVal'],['qWind','winding','windVal','qWindVal'],['qScenic','scenic','scenicVal','qScenicVal']];
+function qsSync(){for(const [q,m,v,qv] of QS){$(q).value=$(m).value;$(qv).textContent=$(v).textContent}}
+for(const [q,m] of QS)$(q).addEventListener('input',()=>{$(m).value=$(q).value;sync();qsSync()});
+function openQuick(){qsSync();$('qLocTxt').textContent=store.get(PREFS_KEY,{}).origin?'Starting from your last start point · tap to use GPS':'Starting from Sydney CBD · tap to use GPS';$('quick').classList.remove('hidden')}
+function closeQuick(){$('quick').classList.add('hidden');try{sessionStorage.setItem('rideloop.qs','1')}catch{}setTimeout(()=>map.invalidateSize(),60)}
+$('qOpen').onclick=()=>{if(!S.ride)openQuick()};
+$('qMore').onclick=closeQuick;
+$('qGo').onclick=()=>{if(S.mode!=='loop')changeMode('loop');closeQuick();window.scrollTo(0,0);$('generate').click()};
+$('qLoc').onclick=()=>{
+ if(!navigator.geolocation){$('qLocTxt').textContent='GPS isn’t available here. You can set the start on the map later.';return}
+ $('qLocTxt').textContent='Finding you…';
+ navigator.geolocation.getCurrentPosition(p=>{setOrigin({lat:p.coords.latitude,lng:p.coords.longitude},true);map.setView(S.origin,12);$('qLocTxt').textContent='Starting from your current location ✓'},
+  ()=>{$('qLocTxt').textContent='Couldn’t get your location. Tap to try again, or set the start on the map later.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+};
+(()=>{let seen=false;try{seen=!!sessionStorage.getItem('rideloop.qs')}catch{}if(!seen&&!/^#plan=/.test(location.hash))openQuick()})();
 
 openSharedPlan();
 
