@@ -80,12 +80,34 @@ button:focus-visible,input:focus-visible{outline:3px solid #7fb2ef;outline-offse
 .dayplan .warn{color:#b03a1e;font-weight:750}
 .wxrow{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #d3e3f7;padding:4px 0}
 .choice{display:block;width:100%;text-align:left;margin-top:6px;font-size:13px}
+select.input{appearance:auto}
+.profile svg{width:100%;height:90px;display:block}
 .hidden{display:none!important}
 .divider{height:1px;background:var(--line);margin:18px 0}
 .danger{color:#c0392b}
 .leaflet-container{font:inherit}
 .leaflet-control-attribution{font-size:10px!important}
 /* Ride mode */
+.turnbar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:1001;background:var(--blue-d);color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 18px #0006}
+.turnbar .ticon{font-size:42px;line-height:1;width:48px;text-align:center}
+.turnbar strong{font-size:28px;font-weight:900;display:block}
+.turnbar #turnText{font-size:16px;font-weight:700;opacity:.95}
+.cambar{position:fixed;top:calc(104px + env(safe-area-inset-top));left:8px;z-index:1001;background:#fff;color:#b03a1e;border:2px solid #b03a1e;border-radius:12px;padding:8px 12px;font-weight:900}
+body.riding .alert{top:calc(104px + env(safe-area-inset-top))}
+.hudbtns.three{grid-template-columns:1fr 1fr 1fr}
+.hudbtns.three .big{font-size:15px;padding:14px 6px}
+.hudbtns .big,.homeby .big{min-height:62px}
+.big[aria-pressed=false]{opacity:.55}
+.homeby{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-top:8px;font-weight:750}
+.homeby .go{background:var(--green);color:#fff;border:0;padding:12px 16px}
+body.night{background:#0b1320}
+body.night .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.9)}
+body.night .hud{background:#111a2b;color:#e6eefc}
+body.night .hudstats strong{color:#9cc4ff}
+body.night .hudmsg,body.night .hudstats small{color:#a9b8cf}
+body.night .btn{background:#1b2740;color:#e6eefc;border-color:#2c3c5c}
+body.night .hudbtns .fuel{background:#137a48}
+body.night .end{color:#ff9b8c;border-color:#7a3a33}
 .hud{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#fff;color:#13243a;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0d3f7a33}
 .hudstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .hudstats strong{display:block;font-size:26px;font-weight:900;letter-spacing:-.5px;color:var(--blue-d)}
@@ -114,7 +136,7 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
 </head>
 <body>
 <div class="app">
-<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V1.3</span></div><div class="muted">Built for the ride, not the commute</div></div><span class="badge">Free map data</span></header>
+<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V2.0</span></div><div class="muted">Built for the ride, not the commute</div></div><span class="badge">Free map data</span></header>
 <section class="mapbox"><div id="map" class="map"></div><div class="hint" id="mapHint">Tap the map to set your starting point. Tap “Choose destination on map” to set the destination.</div></section>
 <main class="panel">
 <div class="tabs"><button id="tabLoop" class="tab sel">↻ Round trip</button><button id="tabDest" class="tab">↗ Destination</button></div>
@@ -143,7 +165,9 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
 <input id="scenic" class="range" type="range" min="0" max="100" step="5" value="55">
 <div class="ends"><span>Ignore scenery</span><span>More scenery</span></div>
 <label class="checkrow" for="quiet"><span><b>Prefer quiet roads</b><br><span class="muted">Favour smaller roads over main highways</span></span><input id="quiet" type="checkbox" checked></label>
-<span class="lbl" style="margin-top:4px">Avoid</span>
+<span class="lbl" style="margin-top:4px">Hills</span>
+<div class="chips" id="hillChips"></div>
+<span class="lbl">Avoid</span>
 <div class="chips" id="avoidChips"></div>
 <label class="lbl" for="leaveAt">Leaving</label>
 <input id="leaveAt" class="input" type="datetime-local">
@@ -163,6 +187,8 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
  <div id="dayPlan" class="dayplan hidden"></div>
  <button id="startRide" class="primary go">▶ Start ride</button>
  <div class="row" style="margin-top:8px"><button id="share" class="btn">📤 Send to nav app</button><button id="fuelBtn" class="btn">⛽ Nearest fuel</button></div>
+ <div class="row" style="margin-top:8px"><button id="linkBtn" class="btn">🔗 Share link</button><button id="hillBtn" class="btn">⛰ Hills profile</button></div>
+ <div id="profile" class="hidden"></div>
  <div class="row" style="margin-top:8px"><button id="planFuel" class="btn">⛽ Plan fuel stops</button><button id="foodBtn" class="btn">☕ Coffee &amp; food</button></div>
  <div class="inputrow" style="margin-top:8px"><input id="saveName" class="input" placeholder="Name this ride (optional)" maxlength="60"><button id="saveBtn" class="btn">★ Save</button></div>
  <p class="caption">“Send to nav app” opens your phone’s share sheet — pick OsmAnd or Guru Maps for turn-by-turn directions. On a computer it downloads a GPX file instead.</p>
@@ -171,19 +197,29 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
 </section>
 
 <section id="savedCard" class="card hidden"><b>Saved rides</b><p class="caption" style="margin:4px 0 0">Stored on this device only.</p><div id="savedList"></div></section>
+<section id="logCard" class="card hidden"><b>Ride log</b><p class="caption" style="margin:4px 0 0">Tracks you actually rode in ride mode, stored on this device.</p><div id="logList"></div></section>
 
+<section class="card"><b>Favourite roads</b><p class="caption">Pin roads you love. Round trips will try to include one that's in range, and destination rides get an extra route through one.</p>
+ <div class="row"><button id="favAdd" class="btn">📍 Pin a road (tap the map)</button><button id="favToggle" class="btn" aria-pressed="true">Use in routes: on</button></div>
+ <div id="favList"></div>
+</section>
+<section class="card"><b>Import a route</b><p class="caption">Open a GPX file (from a forum, a mate or another app) to view it, save it or ride it in ride mode.</p><input id="gpxFile" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" class="input"></section>
 <section class="card"><b>Fuel range settings</b><p class="caption">For longer rides, we’ll remind you to consider refuelling. “Plan fuel stops” uses these numbers to suggest servos along the route.</p>
+ <div class="inputrow" style="margin-bottom:8px"><select id="bikeSel" class="input" aria-label="Bike"></select><button id="bikeAdd" class="btn">+ Bike</button><button id="bikeDel" class="btn">Delete</button></div>
  <div class="row"><label style="font-size:12px">Full tank range (km)<input id="tank" class="input" type="number" min="80" max="1000" step="10" value="250"></label><label style="font-size:12px">Safety reserve (km)<input id="reserve" class="input" type="number" min="10" max="300" step="10" value="50"></label></div>
  <p id="fuelAdvice" class="caption"></p>
 </section>
 
+<section class="card"><b>Offline maps</b><p class="caption">Map areas you've looked at are kept on this phone (up to about 3,000 map tiles), and ride mode keeps working without signal. Before heading somewhere with no coverage, scroll and zoom along your route once while you have Wi-Fi. Planning new routes still needs internet.</p><div class="row"><button id="tileInfo" class="btn">Check saved map</button><button id="tileClear" class="btn">Clear saved map</button></div><p id="tileMsg" class="caption"></p></section>
 <section id="installCard" class="card hidden"><b>📱 Use RideLoop like an app</b><p class="caption">In Safari, tap the Share button, then <b>Add to Home Screen</b>. RideLoop then opens full-screen from its own icon.</p></section>
 
-<p class="caption">⚠️ Experimental planner. Ride mode shows your progress but gives no spoken directions — use OsmAnd or Guru Maps for turn-by-turn. Never operate the screen while riding; mount the phone and pull over to make changes. Routes may use unsuitable, unsealed or restricted roads; check conditions and fuel independently. GPS only works while RideLoop is on screen. Free public routing and map services can be rate limited or unavailable.</p>
+<p class="caption">⚠️ Experimental planner. Ride mode gives basic spoken turn hints from the routing data; for full navigation use OsmAnd or Guru Maps. Speed cameras are shown only where volunteers have mapped them. Never operate the screen while riding; mount the phone and pull over to make changes. Routes may use unsuitable, unsealed or restricted roads; check conditions and fuel independently. GPS only works while RideLoop is on screen. Free public routing and map services can be rate limited or unavailable.</p>
 <p class="caption">Map © OpenStreetMap contributors. Routing © Valhalla / FOSSGIS public demo. Fuel and scenery data © OpenStreetMap contributors via Overpass. Geocoding © OpenStreetMap contributors via Nominatim.</p>
 </main>
 </div>
 
+<div id="turnBar" class="turnbar hidden"><span id="turnIcon" class="ticon">↑</span><div><strong id="turnDist">—</strong><div id="turnText">—</div></div></div>
+<div id="camBar" class="cambar hidden"></div>
 <div id="hudAlert" class="alert hidden"><div id="hudAlertText"></div><button id="rejoin" class="btn hidden">↩ Route me back to the planned road</button></div>
 <div id="hud" class="hud hidden">
  <div class="hudstats">
@@ -193,11 +229,17 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
  </div>
  <div id="hudMsg" class="hudmsg">Waiting for GPS…</div>
  <div id="hudFuel" class="hudfuel"></div>
+ <div id="homeBy" class="homeby hidden"><label for="homeTime">Be back by</label><input id="homeTime" type="time" class="input"><button id="homeGo" class="btn big go">Re-plan</button></div>
  <div class="hudbtns">
   <button id="hudFuelBtn" class="btn big fuel">⛽ Nearest fuel</button>
   <button id="endRide" class="btn big end">■ End ride</button>
  </div>
- <button id="recenter" class="btn hidden" style="width:100%;margin-top:8px">◎ Re-centre map</button>
+ <div class="hudbtns three">
+  <button id="voiceBtn" class="btn big" aria-pressed="true">🔊 Voice</button>
+  <button id="nightBtn" class="btn big">🌙 Night</button>
+  <button id="homeBtn" class="btn big">🏠 Home by…</button>
+ </div>
+ <button id="recenter" class="btn big hidden" style="width:100%;margin-top:8px">◎ Re-centre map</button>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -218,7 +260,7 @@ const store={
 /* ---------- Map ---------- */
 const map=L.map('map',{zoomControl:false}).setView(S.origin,10);
 L.control.zoom({position:'bottomright'}).addTo(map);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:'anonymous',attribution:'© OpenStreetMap contributors'}).addTo(map);
 const originPin=L.marker(S.origin,{draggable:true}).addTo(map).bindPopup('Start / finish');
 let destinationPin=null;
 
@@ -230,7 +272,7 @@ function setDestination(p,name){
  if(destinationPin)destinationPin.setLatLng(S.destination);else destinationPin=L.marker(S.destination).addTo(map).bindPopup('Destination');
  $('destination').value=name||label(S.destination);S.pick=false;$('pickDest').textContent='📍 Choose destination on map';clearRoutes();status('Destination set.');
 }
-map.on('click',e=>{if(S.ride)return;S.pick?setDestination(e.latlng):setOrigin(e.latlng)});
+map.on('click',e=>{if(S.ride||favs.adding)return;S.pick?setDestination(e.latlng):setOrigin(e.latlng)});
 originPin.on('dragend',e=>setOrigin(e.target.getLatLng()));
 $('start').value=label(S.origin);
 
@@ -248,11 +290,13 @@ function fmtTime(min){min=Math.max(0,Math.round(min));return `${Math.floor(min/6
 function word(n){return n<25?'Low':n<50?'Moderate':n<75?'High':'Very high'}
 const DIRS=[['Any',null],['N',0],['NE',45],['E',90],['SE',135],['S',180],['SW',225],['W',270],['NW',315]];
 const AVOIDS=[['tolls','Tolls'],['motorways','Motorways'],['ferries','Ferries'],['unsealed','Unsealed']];
-const pick={dir:null,avoid:{tolls:false,motorways:false,ferries:true,unsealed:true}};
-function prefs(){return {time:Number($('time').value),wind:Number($('winding').value),scenic:Number($('scenic').value),quiet:$('quiet').checked,dir:pick.dir,avoid:{...pick.avoid}}}
+const HILLS=[['Any',0],['Prefer hills',1],['Flatter',-1]];
+const pick={dir:null,hills:0,avoid:{tolls:false,motorways:false,ferries:true,unsealed:true}};
+function prefs(){return {time:Number($('time').value),wind:Number($('winding').value),scenic:Number($('scenic').value),quiet:$('quiet').checked,dir:pick.dir,hills:pick.hills,avoid:{...pick.avoid}}}
 function chipRow(box,items,isOn,onTap){box.replaceChildren();for(const [label,val] of items){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=label;b.setAttribute('aria-pressed',isOn(val));b.onclick=()=>{onTap(val);sync();drawChips()};box.append(b)}}
 function drawChips(){
  chipRow($('dirChips'),DIRS,v=>pick.dir===v,v=>{pick.dir=v});
+ chipRow($('hillChips'),HILLS,v=>pick.hills===v,v=>{pick.hills=v});
  chipRow($('avoidChips'),AVOIDS.map(([k,l])=>[l,k]),k=>!!pick.avoid[k],k=>{pick.avoid[k]=!pick.avoid[k]});
 }
 function sync(){
@@ -261,7 +305,7 @@ function sync(){
  store.set(PREFS_KEY,{...p,tank:$('tank').value,reserve:$('reserve').value});fuelAdvice();
 }
 function fuelAdvice(){const tank=Number($('tank').value),reserve=Number($('reserve').value);$('fuelAdvice').textContent=tank>reserve&&reserve>=0?`Conservative leg planning threshold: ${tank-reserve} km (assuming a full tank).`:'Set a range greater than your reserve.'}
-(()=>{const p=store.get(PREFS_KEY,{});if(Number.isFinite(p.time))$('time').value=p.time;if(Number.isFinite(p.wind))$('winding').value=p.wind;if(Number.isFinite(p.scenic))$('scenic').value=p.scenic;if(typeof p.quiet==='boolean')$('quiet').checked=p.quiet;if(p.tank)$('tank').value=p.tank;if(p.reserve)$('reserve').value=p.reserve;if(p.dir===null||Number.isFinite(p.dir))pick.dir=p.dir??null;if(p.avoid)Object.assign(pick.avoid,p.avoid)})();
+(()=>{const p=store.get(PREFS_KEY,{});if(Number.isFinite(p.time))$('time').value=p.time;if(Number.isFinite(p.wind))$('winding').value=p.wind;if(Number.isFinite(p.scenic))$('scenic').value=p.scenic;if(typeof p.quiet==='boolean')$('quiet').checked=p.quiet;if(p.tank)$('tank').value=p.tank;if(p.reserve)$('reserve').value=p.reserve;if(p.dir===null||Number.isFinite(p.dir))pick.dir=p.dir??null;if(p.avoid)Object.assign(pick.avoid,p.avoid);if(Number.isFinite(p.hills))pick.hills=p.hills})();
 drawChips();
 (()=>{const d=new Date(Date.now()+15*60000);d.setMinutes(Math.ceil(d.getMinutes()/15)*15,0,0);const z=x=>String(x).padStart(2,'0');$('leaveAt').value=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`})();
 $('leaveAt').addEventListener('change',()=>{if(S.activeRoute)dayPlan(S.activeRoute)});
@@ -359,10 +403,10 @@ function clearRoutes(){
 }
 
 const loopCost=(r,target)=>Math.abs(r.seconds-target)/target+r.repeat*1.2;
-async function fitLoop(bearing,rad,target,note){
+async function fitLoop(bearing,rad,target,note,via=null){
  // Try up to 3 sizes for this direction; prefer close-to-target time and little doubling back
  let best=null,r=rad;
- const loop=async(rr,b)=>({...await valhalla([S.origin,dest(S.origin,rr,b-40),dest(S.origin,rr,b+40),S.origin]),tag:'Round trip'});
+ const loop=async(rr,b)=>via?{...await valhalla([S.origin,via.pt,dest(S.origin,Math.max(rr,dist(S.origin,via.pt)*.8),b+50),S.origin]),tag:'Via '+via.name}:{...await valhalla([S.origin,dest(S.origin,rr,b-40),dest(S.origin,rr,b+40),S.origin]),tag:'Round trip'};
  for(let attempt=0;attempt<3;attempt++){
   if(attempt)note(' (adjusting)');
   let route=null;
@@ -390,14 +434,18 @@ async function makeOptions(){
    const wp=dest(mid,Math.min(25,Math.max(3,d*.19)),(bearing+sign*90+360)%360);await sleep(850);
    try{const r=await valhalla([a,wp,b]);if(r.km<=direct.km*2.2)opts.push({...r,tag:sign===-1?'Alternative A':'Alternative B'})}catch(e){status('One alternative was unavailable; trying others.')}
   }
+  if(favs.on){const f=favs.list.map(f=>({...f,x:dist(a,f.pt)+dist(f.pt,b)})).filter(f=>f.x<d*1.7).sort((p,q)=>p.x-q.x)[0];
+   if(f){await sleep(850);try{const r=await valhalla([a,f.pt,b]);opts.push({...r,tag:'Via '+f.name})}catch(e){}}}
  }else{
   // Size each loop so its estimated ride time lands near the slider: measure, rescale, retry (max 3 tries)
   const target=p.time*60;let n=0;
   const centre=p.dir==null?Math.random()*360:p.dir,shifts=p.dir==null?[-90,-30,30,90]:[-45,-15,15,45];
   let rad=S.loopRad&&S.loopRadTime===p.time?S.loopRad:Math.max(4,p.time/60*30/3.7);
+  const fav=favs.on?favs.list.map(f=>({...f,d:dist(S.origin,f.pt)})).filter(f=>f.d>2&&f.d<rad*1.6).sort((a,b)=>a.d-b.d)[0]:null;
   for(const shift of shifts){
    n++;status(`Calculating round trip ${n} of 4…`);
-   const r=await fitLoop(centre+shift,rad,target,m=>status(`Calculating round trip ${n} of 4${m}…`));
+   const useFav=fav&&n===1,b0=useFav?heading(S.origin,fav.pt)*180/Math.PI:centre+shift;
+   const r=await fitLoop(b0,rad,target,m=>status(`Calculating round trip ${n} of 4${m}…`),useFav?fav:null);
    if(r){opts.push(r);rad=r.rad}
    await sleep(850);
   }
@@ -413,11 +461,12 @@ async function makeOptions(){
   status(`Checking scenery along ${unique.length} route${unique.length>1?'s':''}… (up to a minute)`);
   try{await scoreScenery(unique)}catch(e){S.scenicError=e.message;unique.forEach(r=>{r.scenic=null;r.sc=null})}
  }
+ if(p.hills!==0){status('Checking hills…');for(const r of unique){try{await elevation(r)}catch(e){}}}
  return rank(unique,p);
 }
 function rank(list,p){
  const direct=list.find(r=>r.tag==='Direct');
- const val=r=>{let v=r.bend*p.wind/100+(r.scenic??0)*p.scenic/100-(r.repeat||0)*60;if(r.mode==='loop')v-=Math.abs(r.seconds/60-p.time)/5;else if(direct)v-=(r.seconds-direct.seconds)/240;return v};
+ const val=r=>{let v=r.bend*p.wind/100+(r.scenic??0)*p.scenic/100-(r.repeat||0)*60+(r.climb!=null&&p.hills?p.hills*Math.min(25,r.climb/Math.max(1,r.km)*2):0);if(r.mode==='loop')v-=Math.abs(r.seconds/60-p.time)/5;else if(direct)v-=(r.seconds-direct.seconds)/240;return v};
  return list.sort((a,b)=>val(b)-val(a));
 }
 
@@ -482,7 +531,7 @@ $('generate').onclick=async()=>{
  }catch(e){status('Could not plan ride: '+e.message,true)}
  finally{S.busy=false;$('generate').disabled=false}
 };
-function routeLine(r){return `Bends ${r.bend}/100 · Scenery ${r.scenic==null?'—':r.scenic+'/100'}${r.repeat>=.1?` · ${Math.round(r.repeat*100)}% same road back`:''} · ${r.tag}`}
+function routeLine(r){return `Bends ${r.bend}/100 · Scenery ${r.scenic==null?'—':r.scenic+'/100'}${r.climb!=null?` · ↗ ${Math.round(r.climb)} m climbing`:''}${r.repeat>=.1?` · ${Math.round(r.repeat*100)}% same road back`:''} · ${r.tag}`}
 function renderOptions(){
  $('results').classList.remove('hidden');const holder=$('options');holder.replaceChildren();
  S.options.forEach((r,i)=>{
@@ -492,7 +541,7 @@ function renderOptions(){
   const note=document.createElement('small');note.textContent=routeLine(r);
   b.append(text,note);b.onclick=()=>select(i);
   const rr=document.createElement('button');rr.className='reroll';rr.textContent='↻';rr.title='Try a different route instead of this one';rr.setAttribute('aria-label','Reroll route '+(i+1));rr.onclick=()=>reroll(i,rr);
-  row.append(b);if(r.tag!=='Saved ride'&&r.tag!=='Direct')row.append(rr);holder.append(row);
+  row.append(b);if(!['Saved ride','Direct','Imported','Shared ride'].includes(r.tag))row.append(rr);holder.append(row);
  });
 }
 async function reroll(i,btn){
@@ -529,7 +578,7 @@ function drawRoute(r,fit=true){
 function select(i){
  S.selected=i;S.baseRoute=S.options[i];drawRoute(S.baseRoute);
  $('options').querySelectorAll('.result').forEach((b,j)=>b.classList.toggle('active',i===j));
- showStats(S.baseRoute);dayPlan(S.baseRoute);$('fuelSection').classList.add('hidden');$('resetFuel').classList.add('hidden');
+ showStats(S.baseRoute);dayPlan(S.baseRoute);$('profile').classList.add('hidden');$('fuelSection').classList.add('hidden');$('resetFuel').classList.add('hidden');
  const threshold=Number($('tank').value)-Number($('reserve').value);
  if(S.baseRoute.km>threshold&&threshold>0)status(`Fuel: this ride (${Math.round(S.baseRoute.km)} km) is longer than your ${threshold} km between fills. Tap “Plan fuel stops”.`);
 }
@@ -790,40 +839,134 @@ async function keepAwake(){
 function releaseWake(){try{if(S.wake)S.wake.release()}catch{}S.wake=null}
 document.addEventListener('visibilitychange',()=>{if(S.ride&&document.visibilityState==='visible')keepAwake()});
 
+/* turn arrows by Valhalla maneuver type */
+const ARROW={0:'↑',1:'↑',2:'↑',3:'↑',4:'🏁',5:'🏁',6:'🏁',7:'↑',8:'↑',9:'↗',10:'↱',11:'↱',12:'↶',13:'↶',14:'↰',15:'↰',16:'↖',17:'↗',18:'↗',19:'↖',20:'↗',21:'↖',22:'↑',23:'↗',24:'↖',25:'⤨',26:'⟳',27:'⟳',37:'↗',38:'↖'};
+const voice={on:store.get('rideloop.voice',true)};
+function say(t){if(!voice.on||!('speechSynthesis' in window)||!t)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='en-AU';u.rate=1.02;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+function setVoice(on){voice.on=on;store.set('rideloop.voice',on);$('voiceBtn').setAttribute('aria-pressed',on);$('voiceBtn').textContent=on?'🔊 Voice':'🔇 Voice'}
+$('voiceBtn').onclick=()=>{setVoice(!voice.on);if(voice.on)say('Voice on')};
+const fmtDist=km=>km>=1?(km<10?km.toFixed(1):Math.round(km))+' km':(Math.round(km*1000/50)*50||10)+' m';
+function routeKmAt(r,i){const total=r.cum[r.cum.length-1];return r.cum[Math.min(i,r.cum.length-1)]*r.km/Math.max(total,.001)}
+
+/* night mode: automatic after sunset, or by hand */
+function setNight(on){S.night=on;document.body.classList.toggle('night',on);$('nightBtn').textContent=on?'☀️ Day':'🌙 Night'}
+$('nightBtn').onclick=()=>{S.nightManual=true;setNight(!S.night)};
+function autoNight(pos){if(S.nightManual)return;const st=sunTimes(new Date(),pos[0],pos[1]);if(!st)return;const now=new Date();setNight(now<st.rise||now>st.set)}
+
+/* speed cameras (only those mapped in OpenStreetMap) */
+async function loadCams(r){
+ S.cams=[];
+ try{const L=routeLineCoords(r,150);const d=await overpass(`[out:json][timeout:25];node["highway"="speed_camera"](around:60,${L});out;`,30000);
+  S.cams=(d.elements||[]).map(x=>({pt:[x.lat,x.lon],max:x.tags?.maxspeed||'',warned:false}));
+ }catch(e){S.cams=[]}
+}
+function camCheck(r,leftAlong){
+ const bar=$('camBar');let next=null;
+ for(const c of S.cams||[]){if(c.route!==r){Object.assign(c,along(r,c.pt));c.route=r;c.warned=false}const ahead=c.km-leftAlong;if(c.off<.15&&ahead>-.05&&ahead<.6&&(!next||ahead<next.ahead))next={c,ahead}}
+ if(!next){bar.classList.add('hidden');return}
+ bar.classList.remove('hidden');bar.textContent=`📷 Speed camera in ${fmtDist(Math.max(0,next.ahead))}${next.c.max?' · limit '+next.c.max:''}`;
+ if(!next.c.warned&&next.ahead<.45){next.c.warned=true;say(`Speed camera ahead${next.c.max?', limit '+next.c.max:''}`)}
+}
+
+/* ride log */
+const LOG_KEY='rideloop.log.v1',LOG_CUR='rideloop.log.current';
+function logFix(p){
+ const R=S.ride;if(!R)return;const pt=[p.coords.latitude,p.coords.longitude],t=Date.now(),L=R.log;
+ if(p.coords.accuracy>50)return;
+ const last=L.pts[L.pts.length-1];
+ if(last){const d=dist(last,pt);if(d<.02)return;L.km+=d;const dt=(t-L.t[L.t.length-1])/1000;const v=p.coords.speed>0?p.coords.speed*3.6:d/(dt/3600);if(v<180)L.max=Math.max(L.max,v);if(v>3)L.moving+=dt}
+ L.pts.push(pt);L.t.push(t);
+ if(L.pts.length%25===0)store.set(LOG_CUR,{...L,shape:encode6(L.pts),pts:undefined});
+}
+function saveLog(){
+ const L=S.ride&&S.ride.log;if(!L||L.pts.length<5||L.km<.3){try{localStorage.removeItem(LOG_CUR)}catch{}return null}
+ const entry={id:Date.now().toString(36),date:new Date(L.t[0]).toISOString(),km:L.km,secs:(L.t[L.t.length-1]-L.t[0])/1000,moving:L.moving,max:L.max,shape:encode6(L.pts),t0:L.t[0],dts:L.t.map(x=>Math.round((x-L.t[0])/1000))};
+ const list=store.get(LOG_KEY,[]);list.unshift(entry);while(list.length>40)list.pop();
+ if(!store.set(LOG_KEY,list)){list.pop();store.set(LOG_KEY,list)}
+ try{localStorage.removeItem(LOG_CUR)}catch{}
+ renderLog();return entry;
+}
+function logGpx(e){
+ const pts=decode6(e.shape),name='RideLoop ride '+new Date(e.date).toLocaleDateString('en-AU');
+ const tp=pts.map((p,i)=>`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}">${e.dts?`<time>${new Date(e.t0+e.dts[i]*1000).toISOString()}</time>`:''}</trkpt>`).join('');
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="RideLoop" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xmlEsc(name)}</name></metadata><trk><name>${xmlEsc(name)}</name><trkseg>${tp}</trkseg></trk></gpx>`;
+}
+function renderLog(){
+ const list=store.get(LOG_KEY,[]),box=$('logList');box.replaceChildren();$('logCard').classList.toggle('hidden',!list.length);
+ for(const e of list){
+  const d=document.createElement('div');d.className='saved';
+  const t=document.createElement('strong');t.textContent=new Date(e.date).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  const sm=document.createElement('small');sm.textContent=`${e.km.toFixed(1)} km · ${fmtTime(e.secs/60)} · moving avg ${e.moving>60?Math.round(e.km/(e.moving/3600)):'–'} km/h · top ${Math.round(e.max)} km/h`;
+  const row=document.createElement('div');row.className='row';
+  const mk=(txt,fn)=>{const b=document.createElement('button');b.className='btn';b.textContent=txt;b.onclick=fn;row.append(b);return b};
+  mk('Show',()=>{const pts=decode6(e.shape);drawRoute({points:pts,via:[],km:e.km,seconds:e.secs,bend:0,man:[]});status('Showing your ridden track.')});
+  mk('↓ GPX',()=>{const n='RideLoop_ride_'+e.date.slice(0,10)+'.gpx';const f=new File([logGpx(e)],n,{type:'application/gpx+xml'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else download(f,n)});
+  const del=mk('Delete',()=>{if(del.dataset.armed){store.set(LOG_KEY,store.get(LOG_KEY,[]).filter(x=>x.id!==e.id));renderLog()}else{del.dataset.armed='1';del.textContent='Tap to confirm';setTimeout(()=>{if(del.isConnected){delete del.dataset.armed;del.textContent='Delete'}},4000)}});
+  d.append(t,sm,row);box.append(d);
+ }
+}
+(()=>{const cur=store.get(LOG_CUR,null);if(cur&&cur.shape){const pts=decode6(cur.shape);if(pts.length>5){const l=store.get(LOG_KEY,[]);l.unshift({id:'r'+Date.now().toString(36),date:new Date(cur.t[0]).toISOString(),km:cur.km,secs:(cur.t[cur.t.length-1]-cur.t[0])/1000,moving:cur.moving,max:cur.max,shape:cur.shape});store.set(LOG_KEY,l)}try{localStorage.removeItem(LOG_CUR)}catch{}}})();
+renderLog();
+
+/* replace the route from index j onward with a new lead-in (used by rejoin and home-by) */
+function spliceRoute(r,lead,j){
+ const B=lead.points.length,total=r.cum[r.cum.length-1],restKm=(total-r.cum[j])*r.km/Math.max(total,.001);
+ const man=[...lead.man.filter(m=>![4,5,6].includes(m.type)),...(r.man||[]).filter(m=>m.i>j).map(m=>({...m,i:m.i+B-j-1}))];
+ return {...r,points:[...lead.points,...r.points.slice(j+1)],man,km:lead.km+restKm,seconds:lead.seconds+r.seconds*restKm/Math.max(r.km,.001),cum:null};
+}
+
 $('startRide').onclick=async()=>{
  const r=S.activeRoute||S.baseRoute;if(!r||S.ride)return;
  if(!navigator.geolocation){status('GPS is not available in this browser.',true);return}
- S.ride={i:-1,t:0,along:0,off:0,follow:true};
- document.body.classList.add('riding');$('hud').classList.remove('hidden');$('hudFuel').replaceChildren();$('recenter').classList.add('hidden');
+ S.ride={i:-1,t:0,along:0,off:0,follow:true,spoken:new Set(),log:{pts:[],t:[],km:0,max:0,moving:0}};S.nightManual=false;
+ document.body.classList.add('riding');$('hud').classList.remove('hidden');$('hudFuel').replaceChildren();$('recenter').classList.add('hidden');$('homeBy').classList.add('hidden');
+ setVoice(voice.on);say('Ride started');
  hudAlert('');hudMsg('Waiting for GPS…');setTimeout(()=>{map.invalidateSize();hudSize()},60);
  await keepAwake();hudMsg('Waiting for GPS… '+(S.wakeNote||''));
+ loadCams(r);
  S.gpsWatch=navigator.geolocation.watchPosition(onFix,e=>hudMsg('GPS problem: '+e.message),{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
 };
 function endRide(){
- if(S.gpsWatch!==null)navigator.geolocation.clearWatch(S.gpsWatch);S.gpsWatch=null;S.ride=null;releaseWake();
- document.body.classList.remove('riding');$('hud').classList.add('hidden');hudAlert('');
- setTimeout(()=>{map.invalidateSize();if(S.routeLayer)map.fitBounds(S.routeLayer.getBounds(),{padding:[25,25]})},60);status('Ride ended.');
+ if(S.gpsWatch!==null)navigator.geolocation.clearWatch(S.gpsWatch);S.gpsWatch=null;
+ const e=saveLog();S.ride=null;releaseWake();try{speechSynthesis.cancel()}catch{}
+ document.body.classList.remove('riding');setNight(false);$('hud').classList.add('hidden');$('turnBar').classList.add('hidden');$('camBar').classList.add('hidden');hudAlert('');
+ setTimeout(()=>{map.invalidateSize();if(S.routeLayer)map.fitBounds(S.routeLayer.getBounds(),{padding:[25,25]})},60);
+ status(e?`Ride ended and logged: ${e.km.toFixed(1)} km in ${fmtTime(e.secs/60)}. See “Ride log”.`:'Ride ended.');
 }
 $('endRide').onclick=endRide;
 map.on('dragstart',()=>{if(S.ride){S.ride.follow=false;$('recenter').classList.remove('hidden');hudSize()}});
-$('recenter').onclick=()=>{if(!S.ride)return;S.ride.follow=true;$('recenter').classList.add('hidden');hudSize();if(S.gpsPosition)map.setView(S.gpsPosition,Math.max(map.getZoom(),14))};
+$('recenter').onclick=()=>{if(!S.ride)return;S.ride.follow=true;$('recenter').classList.add('hidden');hudSize();if(S.gpsPosition)map.setView(S.gpsPosition,Math.max(map.getZoom(),15))};
 
+function turnHint(r,R){
+ const bar=$('turnBar'),here=routeKmAt(r,R.i)+(R.t||0)*(routeKmAt(r,R.i+1)-routeKmAt(r,R.i));
+ const next=(r.man||[]).find(m=>m.i>R.i&&![1,2,3].includes(m.type));
+ if(!next||R.off>=3){bar.classList.add('hidden');return here}
+ const ahead=Math.max(0,routeKmAt(r,next.i)-here);
+ bar.classList.remove('hidden');$('turnIcon').textContent=ARROW[next.type]||'↑';$('turnDist').textContent=fmtDist(ahead);$('turnText').textContent=next.street?next.text.replace(/\.$/,''):next.text.replace(/\.$/,'');
+ const id=next.i+':'+next.type,sp=R.spoken;
+ if(ahead<1.2&&ahead>.5&&!sp.has(id+'f')){sp.add(id+'f');say(`In ${fmtDist(ahead).replace(' km',' kilometres').replace(' m',' metres')}, ${next.text}`)}
+ else if(ahead<=.15&&!sp.has(id+'n')){sp.add(id+'n');sp.add(id+'f');say(next.say||next.text)}
+ return here;
+}
 function onFix(p){
  const pos=[p.coords.latitude,p.coords.longitude];S.gpsPosition=pos;
  if(!S.gpsMarker)S.gpsMarker=L.circleMarker(pos,{radius:9,color:'#fff',weight:3,fillColor:'#1667c8',fillOpacity:1}).addTo(map);else S.gpsMarker.setLatLng(pos);
  const R=S.ride,r=S.activeRoute;if(!R||!r)return;
+ logFix(p);if(!R.nightChecked){R.nightChecked=true;autoNight(pos)}
  const m=progress(r,pos,R.i);
  if(R.i<0||m.d<=.2){R.i=m.i;R.t=m.t;R.along=r.cum[m.i]+m.t*(r.cum[m.i+1]-r.cum[m.i]);}
  R.off=m.d>.2?R.off+1:0;
  const total=r.cum[r.cum.length-1],scale=r.km/Math.max(total,.001),leftKm=Math.max(0,(total-R.along)*scale),leftSec=r.seconds*leftKm/Math.max(r.km,.001);
+ R.leftSec=leftSec;
  $('hudLeft').textContent=leftKm<10?leftKm.toFixed(1):Math.round(leftKm);
  $('hudEta').textContent=new Date(Date.now()+leftSec*1000).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
  $('hudTime').textContent=fmtTime(leftSec/60).replace(' ','');
- if(leftKm<.3&&R.along>total*.8)hudAlert('🏁 You’ve arrived. Enjoy the ride!',true);
- else if(R.off>=3)hudAlert(`Off route · ${m.d.toFixed(1)} km from the planned road`,false,true);
- else hudAlert('');
- hudMsg(`GPS ±${Math.round(p.coords.accuracy)} m${p.coords.speed>0?` · ${Math.round(p.coords.speed*3.6)} km/h`:''}${S.wake?'':' · '+(S.wakeNote||'')}`);
- if(R.follow)map.setView(pos,Math.max(map.getZoom(),14),{animate:false});
+ const here=turnHint(r,R);camCheck(r,here);
+ if(leftKm<.3&&R.along>total*.8){if(!R.arrived){R.arrived=true;say('You have arrived. Enjoy the rest of your day.')}hudAlert('🏁 You’ve arrived. Enjoy the ride!',true)}
+ else if(R.off>=3){if(!R.offSaid){R.offSaid=true;say('You are off the planned route')}hudAlert(`Off route · ${m.d.toFixed(1)} km from the planned road`,false,true)}
+ else{R.offSaid=false;hudAlert('')}
+ hudMsg(`GPS ±${Math.round(p.coords.accuracy)} m${p.coords.speed>0?` · ${Math.round(p.coords.speed*3.6)} km/h`:''} · logged ${R.log.km.toFixed(1)} km${S.wake?'':' · '+(S.wakeNote||'')}`);
+ if(R.follow)map.setView(pos,Math.max(map.getZoom(),15),{animate:false});
 }
 $('rejoin').onclick=async()=>{
  const r=S.activeRoute,pos=S.gpsPosition,R=S.ride;if(!r||!pos||!R||S.busy)return;
@@ -831,11 +974,36 @@ $('rejoin').onclick=async()=>{
  try{
   let j=R.i<0?0:R.i;while(j<r.points.length-1&&r.cum[j]<R.along+2)j++;
   const back=await valhalla([pos,r.points[j]]);
-  const total=r.cum[r.cum.length-1],restKm=(total-r.cum[j])*r.km/Math.max(total,.001);
-  const nr={...r,points:[...back.points,...r.points.slice(j+1)],km:back.km+restKm,seconds:back.seconds+r.seconds*restKm/Math.max(r.km,.001),cum:null};
-  drawRoute(nr,false);R.i=-1;R.off=0;hudAlert('');hudMsg('Route updated — follow the green line back.');
+  drawRoute(spliceRoute(r,back,j),false);R.i=-1;R.off=0;hudAlert('');hudMsg('Route updated — follow the line back.');say('Route updated');
  }catch(e){hudMsg('Could not re-route: '+e.message)}
  finally{S.busy=false;$('rejoin').disabled=false}
+};
+$('homeBtn').onclick=()=>{
+ const box=$('homeBy');box.classList.toggle('hidden');
+ if(!box.classList.contains('hidden')&&!$('homeTime').value){const d=new Date(Date.now()+((S.ride&&S.ride.leftSec)||3600)*1000);$('homeTime').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+ hudSize();
+};
+$('homeGo').onclick=async()=>{
+ const r=S.activeRoute,pos=S.gpsPosition,R=S.ride;if(!r||!pos||!R||S.busy)return;
+ const [hh,mm]=$('homeTime').value.split(':').map(Number);if(!Number.isFinite(hh))return;
+ const deadline=new Date();deadline.setHours(hh,mm,0,0);if(deadline<new Date())deadline.setDate(deadline.getDate()+1);
+ const avail=(deadline-Date.now())/1000;
+ if(R.leftSec&&R.leftSec<=avail){hudMsg(`You're on track: arriving about ${clock(new Date(Date.now()+R.leftSec*1000))}.`);$('homeBy').classList.add('hidden');hudSize();return}
+ S.busy=true;$('homeGo').disabled=true;hudMsg('Looking for a shorter way to finish in time…');
+ try{
+  const end=r.points[r.points.length-1],start=Math.max(0,R.i),n=r.points.length,options=[];
+  for(const f of [.75,.5,.25]){ // try rejoining the route closer to the end
+   const j=Math.min(n-2,Math.floor(start+(n-1-start)*f));if(j<=start)continue;
+   try{const lead=await valhalla([pos,r.points[j]]);const nr=spliceRoute(r,lead,j);if(nr.seconds<=avail)options.push(nr)}catch(e){}
+   await sleep(800);
+  }
+  let pick=options.sort((a,b)=>b.seconds-a.seconds)[0];
+  if(!pick){const d=await valhalla([pos,end]);pick={...r,points:d.points,man:d.man,km:d.km,seconds:d.seconds,cum:null};if(d.seconds>avail)hudMsg(`Even the direct way takes ${fmtTime(d.seconds/60)} — you'll be about ${fmtTime((d.seconds-avail)/60)} late.`)}
+  drawRoute(pick,false);R.i=-1;R.off=0;$('homeBy').classList.add('hidden');hudSize();
+  const eta=new Date(Date.now()+pick.seconds*1000);if(pick.seconds<=avail)hudMsg(`Re-planned: ${Math.round(pick.km)} km, home about ${clock(eta)}.`);
+  say(`Route shortened. Arriving about ${clock(eta)}`);
+ }catch(e){hudMsg('Could not re-plan: '+e.message)}
+ finally{S.busy=false;$('homeGo').disabled=false}
 };
 $('hudFuelBtn').onclick=async()=>{
  const box=$('hudFuel');if(box.childElementCount){box.replaceChildren();hudSize();return}
@@ -844,6 +1012,120 @@ $('hudFuelBtn').onclick=async()=>{
  catch(e){hudMsg('Fuel lookup: '+e.message)}
  finally{$('hudFuelBtn').disabled=false;hudSize()}
 };
+
+/* ---------- Hills (Open-Meteo elevation, free) ---------- */
+async function elevation(r){
+ if(r.elev)return r.elev;
+ const pts=evenSamples(r,100);
+ const res=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${pts.map(p=>p[0].toFixed(4)).join(',')}&longitude=${pts.map(p=>p[1].toFixed(4)).join(',')}`);
+ if(!res.ok)throw Error('elevation service unavailable');
+ const e=(await res.json()).elevation||[];let climb=0;for(let i=1;i<e.length;i++)if(e[i]>e[i-1])climb+=e[i]-e[i-1];
+ r.elev=e;r.climb=climb;return e;
+}
+$('hillBtn').onclick=async()=>{
+ const r=S.activeRoute||S.baseRoute,box=$('profile');if(!r)return;
+ if(!box.classList.contains('hidden')){box.classList.add('hidden');return}
+ box.classList.remove('hidden');box.className='profile dayplan';box.textContent='Loading the hills profile…';
+ try{
+  const e=await elevation(r),mn=Math.min(...e),mx=Math.max(...e),W=300,H=80,sp=Math.max(30,mx-mn);
+  const xy=e.map((v,i)=>`${(i/(e.length-1)*W).toFixed(1)},${(H-4-(v-mn)/sp*(H-12)).toFixed(1)}`).join(' ');
+  box.innerHTML=`<b>Hills:</b> ↗ ${Math.round(r.climb)} m of climbing · highest ${Math.round(mx)} m · lowest ${Math.round(mn)} m<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Elevation profile"><polygon points="0,${H} ${xy} ${W},${H}" fill="#cfe5d8"/><polyline points="${xy}" fill="none" stroke="#17a05d" stroke-width="2"/></svg><span class="muted">0 km → ${Math.round(r.km)} km · Elevation © Open-Meteo.com (Copernicus DEM)</span>`;
+  showStats(r);renderOptions();if(S.selected!=null)$('options').querySelectorAll('.result').forEach((b,j)=>b.classList.toggle('active',S.selected===j));
+ }catch(err){box.textContent='Hills profile unavailable right now ('+err.message+').'}
+};
+
+/* ---------- Share link (rebuilds the same route on another phone) ---------- */
+function planOf(r){return {m:r.mode||S.mode,p:r.points.length?[r.points[0],...(r.via||[]),r.points[r.points.length-1]].map(x=>[+x[0].toFixed(5),+x[1].toFixed(5)]):[],s:stopsOf(r).map(x=>({n:x.name,p:[+x.pt[0].toFixed(5),+x.pt[1].toFixed(5)],k:x.kind})),a:prefs().avoid,q:prefs().quiet}}
+$('linkBtn').onclick=async()=>{
+ const r=S.activeRoute||S.baseRoute;if(!r)return;
+ if(!r.via&&r.tag==='Imported'){status('Imported routes can be shared with “Send to nav app” instead.',true);return}
+ const url=location.origin+location.pathname+'#plan='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(planOf(r))))));
+ try{if(navigator.share){await navigator.share({title:'RideLoop route',text:`${Math.round(r.km)} km ride on RideLoop`,url});return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);status('Link copied — paste it into a message.')}catch{prompt('Copy this link:',url)}
+};
+async function openSharedPlan(){
+ const m=location.hash.match(/^#plan=(.+)$/);if(!m)return;
+ let plan;try{plan=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))))}catch{status('That share link looks damaged.',true);return}
+ history.replaceState(null,'',location.pathname);
+ if(!plan.p||plan.p.length<2)return;
+ if(plan.a)Object.assign(pick.avoid,plan.a);if(typeof plan.q==='boolean')$('quiet').checked=plan.q;drawChips();
+ changeMode(plan.m==='destination'?'destination':'loop');
+ S.origin=plan.p[0];originPin.setLatLng(S.origin);$('start').value=label(S.origin);
+ if(plan.m==='destination'){S.destination=plan.p[plan.p.length-1];if(destinationPin)destinationPin.setLatLng(S.destination);else destinationPin=L.marker(S.destination).addTo(map).bindPopup('Destination');$('destination').value='Shared destination'}
+ S.busy=true;status('Opening the shared route…');
+ try{
+  const r={...await valhalla(plan.p),tag:'Shared ride',mode:plan.m};S.options=[r];renderOptions();select(0);
+  for(const st of [...(plan.s||[])].reverse()){await sleep(900);await addStop({name:st.n,lat:st.p[0],lon:st.p[1],idx:along(S.activeRoute,st.p).idx},null,st.k||'fuel',true)}
+  if(plan.s&&plan.s.length){S.baseRoute=S.activeRoute;S.options=[S.activeRoute];}
+  status('Shared route opened. Check roads and fuel before riding.');
+ }catch(e){status('Could not open the shared route: '+e.message,true)}
+ finally{S.busy=false}
+}
+
+/* ---------- Import GPX ---------- */
+$('gpxFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const doc=new DOMParser().parseFromString(await f.text(),'application/xml');
+  let nodes=[...doc.getElementsByTagName('trkpt')];if(!nodes.length)nodes=[...doc.getElementsByTagName('rtept')];
+  const pts=nodes.map(n=>[Number(n.getAttribute('lat')),Number(n.getAttribute('lon'))]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+  if(pts.length<2)throw Error('no track or route points found in that file');
+  const km=cumulative(pts).pop(),name=(doc.querySelector('trk > name, rte > name, metadata > name')||{}).textContent||f.name.replace(/\.gpx$/i,'');
+  const r={points:pts,man:[],via:[],km,seconds:km/50*3600,bend:bendIndex(pts),repeat:repeatShare(pts),mode:dist(pts[0],pts[pts.length-1])<1?'loop':'destination',tag:'Imported',scenic:null,sc:null};
+  S.origin=pts[0];originPin.setLatLng(pts[0]);$('start').value=label(pts[0]);
+  S.options=[r];renderOptions();select(0);$('saveName').value=name.slice(0,60);
+  status(`Imported “${name}”: ${Math.round(km)} km. Ride time is a rough estimate (50 km/h); turn hints aren't available for imported routes.`);
+  $('results').scrollIntoView({behavior:'smooth'});
+ }catch(err){status('Could not read that GPX file: '+err.message,true)}
+ finally{e.target.value=''}
+};
+
+/* ---------- Favourite roads ---------- */
+const favs={list:store.get('rideloop.favs',[]),on:store.get('rideloop.favsOn',true),adding:false};
+function renderFavs(){
+ const box=$('favList');box.replaceChildren();$('favToggle').textContent='Use in routes: '+(favs.on?'on':'off');$('favToggle').setAttribute('aria-pressed',favs.on);
+ favs.list.forEach((f,i)=>{const d=document.createElement('div');d.className='saved';const t=document.createElement('strong');t.textContent='📍 '+f.name;const row=document.createElement('div');row.className='row';
+  const show=document.createElement('button');show.className='btn';show.textContent='Show';show.onclick=()=>map.setView(f.pt,14);
+  const del=document.createElement('button');del.className='btn';del.textContent='Remove';del.onclick=()=>{favs.list.splice(i,1);store.set('rideloop.favs',favs.list);renderFavs()};
+  row.append(show,del);d.append(t,row);box.append(d)});
+}
+$('favAdd').onclick=()=>{favs.adding=!favs.adding;$('favAdd').textContent=favs.adding?'Tap the road on the map…':'📍 Pin a road (tap the map)';status(favs.adding?'Tap a favourite road on the map.':'Cancelled.')};
+$('favToggle').onclick=()=>{favs.on=!favs.on;store.set('rideloop.favsOn',favs.on);renderFavs()};
+async function addFav(ll){
+ favs.adding=false;$('favAdd').textContent='📍 Pin a road (tap the map)';let name='Favourite road';
+ try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=${ll.lat}&lon=${ll.lng}`);const j=await r.json();name=j.address?.road||j.name||name;if(j.address?.suburb||j.address?.town||j.address?.village)name+=', '+(j.address.suburb||j.address.town||j.address.village)}catch{}
+ favs.list.push({name,pt:[+ll.lat.toFixed(5),+ll.lng.toFixed(5)]});store.set('rideloop.favs',favs.list);renderFavs();status(`Pinned ${name}.`);
+}
+map.on('click',e=>{if(favs.adding){addFav(e.latlng)}});
+renderFavs();
+
+/* ---------- Bike profiles ---------- */
+const bikes={list:store.get('rideloop.bikes',[{name:'My bike',tank:Number($('tank').value)||250,reserve:Number($('reserve').value)||50}]),cur:store.get('rideloop.bike',0)};
+function renderBikes(){const sel=$('bikeSel');sel.replaceChildren();bikes.list.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.name;sel.append(o)});if(bikes.cur>=bikes.list.length)bikes.cur=0;sel.value=bikes.cur;const b=bikes.list[bikes.cur];$('tank').value=b.tank;$('reserve').value=b.reserve;fuelAdvice()}
+function saveBikes(){store.set('rideloop.bikes',bikes.list);store.set('rideloop.bike',bikes.cur)}
+$('bikeSel').onchange=()=>{bikes.cur=Number($('bikeSel').value);saveBikes();renderBikes()};
+['tank','reserve'].forEach(id=>$(id).addEventListener('input',()=>{const b=bikes.list[bikes.cur];b.tank=Number($('tank').value);b.reserve=Number($('reserve').value);saveBikes()}));
+$('bikeAdd').onclick=()=>{const name=(prompt('Name for this bike (e.g. Street Triple):')||'').trim().slice(0,30);if(!name)return;bikes.list.push({name,tank:Number($('tank').value),reserve:Number($('reserve').value)});bikes.cur=bikes.list.length-1;saveBikes();renderBikes()};
+$('bikeDel').onclick=()=>{if(bikes.list.length<2){status('Keep at least one bike.',true);return}bikes.list.splice(bikes.cur,1);bikes.cur=0;saveBikes();renderBikes()};
+renderBikes();
+
+/* ---------- Ride stats (from the ride log) ---------- */
+function rideStats(){
+ const list=store.get(LOG_KEY,[]);if(!list.length)return '';
+ const now=new Date(),sum=f=>{const l=list.filter(f);return {n:l.length,km:l.reduce((a,e)=>a+e.km,0),h:l.reduce((a,e)=>a+e.secs,0)/3600}};
+ const m=sum(e=>{const d=new Date(e.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}),y=sum(e=>new Date(e.date).getFullYear()===now.getFullYear()),a=sum(()=>true);
+ const longest=Math.max(...list.map(e=>e.km)),top=Math.max(...list.map(e=>e.max||0));
+ return `This month: ${m.n} ride${m.n===1?'':'s'}, ${Math.round(m.km)} km · This year: ${Math.round(y.km)} km in ${y.h.toFixed(1)} h · All time: ${a.n} rides, ${Math.round(a.km)} km · Longest ${Math.round(longest)} km · Top speed ${Math.round(top)} km/h`;
+}
+const _renderLog=renderLog;renderLog=function(){_renderLog();const st=rideStats();let p=$('logStats');if(!p){p=document.createElement('p');p.id='logStats';p.className='caption';$('logList').before(p)}p.textContent=st};
+renderLog();
+
+/* ---------- Offline: service worker keeps the app and viewed map tiles ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('tileInfo').onclick=async()=>{try{const c=await caches.open('rideloop-tiles-v1');const k=await c.keys();$('tileMsg').textContent=`${k.length} map tiles saved on this phone.`}catch{$('tileMsg').textContent='Offline map storage isn’t available in this browser.'}};
+$('tileClear').onclick=async()=>{try{await caches.delete('rideloop-tiles-v1');$('tileMsg').textContent='Saved map cleared.'}catch{}};
+
+openSharedPlan();
 
 /* ---------- Home-screen hint ---------- */
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)$('installCard').classList.remove('hidden');
