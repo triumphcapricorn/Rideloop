@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102c26">
+<meta name="theme-color" content="#0d3f7a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,85 +11,89 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>RideLoop V1.1 — Plan your ride</title>
+<title>RideLoop — Plan your ride</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<style>
-:root{font:15px system-ui,-apple-system,sans-serif;color:#edf8f1;background:#0c1c19}
+<style>:root{font:15px system-ui,-apple-system,sans-serif;color:#13243a;background:#f4f7fb;
+ --blue:#1667c8;--blue-d:#0d3f7a;--blue-l:#e8f1fc;--green:#17a05d;--green-d:#0f7a45;--green-l:#e7f6ee;--line:#d9e3ef;--muted:#5d6d82}
 *{box-sizing:border-box}
-body{margin:0;background:#0c1c19}
+body{margin:0;background:#f4f7fb}
 button,input{font:inherit}
 button{cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid #b8f19c;outline-offset:2px}
-.header{padding:calc(15px + env(safe-area-inset-top)) 18px 15px;background:#102c26;display:flex;justify-content:space-between;align-items:center}
+button:focus-visible,input:focus-visible{outline:3px solid #7fb2ef;outline-offset:2px}
+.header{padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:linear-gradient(135deg,var(--blue-d),var(--blue));color:#fff;display:flex;justify-content:space-between;align-items:center}
 .brand{font-weight:900;font-size:24px;letter-spacing:-1.3px}
-.brand span{color:#a7e9ab}
-.muted{font-size:11px;color:#abc7b7}
-.badge{border:1px solid #47695b;padding:5px 9px;border-radius:25px;font-size:11px}
+.brand span{color:#8fe3b4}
+.brand .ver{font-size:11px;color:#d6e6fb;font-weight:600;letter-spacing:0}
+.header .muted{color:#d6e6fb}
+.muted{font-size:11px;color:var(--muted)}
+.badge{border:1px solid #ffffff66;padding:5px 9px;border-radius:25px;font-size:11px;color:#fff}
 .app{display:flex;flex-direction:column;min-height:100dvh}
 .mapbox{height:38dvh;min-height:240px;position:relative}
-.map{height:100%;width:100%;background:#324c42}
-.hint{position:absolute;z-index:500;top:10px;left:10px;right:10px;max-width:360px;background:#102820ef;padding:10px 12px;font-size:12px;border-radius:12px}
-.panel{background:#10221e;padding:18px 16px calc(42px + env(safe-area-inset-bottom));flex:1}
-.tabs{display:flex;background:#213a31;padding:4px;border-radius:12px;gap:4px}
-.tab{flex:1;border:0;border-radius:9px;color:#e0eee5;background:transparent;padding:12px 7px;font-weight:750}
-.tab.sel{background:#a2e5a5;color:#123224}
-.title{font-size:24px;font-weight:850;letter-spacing:-.5px;margin:17px 0 4px}
-.sub{font-size:12px;color:#acbfb6;margin:0 0 12px;line-height:1.5}
+.map{height:100%;width:100%;background:#dfe7f0}
+.hint{position:absolute;z-index:500;top:10px;left:10px;right:10px;max-width:360px;background:#fffffff2;color:#13243a;padding:10px 12px;font-size:12px;border-radius:12px;box-shadow:0 2px 10px #0d3f7a26}
+.panel{background:#fff;padding:18px 16px calc(42px + env(safe-area-inset-bottom));flex:1}
+.tabs{display:flex;background:var(--blue-l);padding:4px;border-radius:12px;gap:4px}
+.tab{flex:1;border:0;border-radius:9px;color:var(--blue-d);background:transparent;padding:12px 7px;font-weight:750}
+.tab.sel{background:var(--blue);color:#fff;box-shadow:0 2px 6px #1667c840}
+.title{font-size:24px;font-weight:850;letter-spacing:-.5px;margin:17px 0 4px;color:var(--blue-d)}
+.sub{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.5}
 .lbl{display:block;margin:17px 0 7px;font-size:13px;font-weight:750}
 .inputrow{display:flex;gap:7px}
-.input{border:1px solid #496559;border-radius:10px;background:#1a332a;color:#fff;padding:12px;width:100%;min-width:0}
-.btn{border:1px solid #547367;border-radius:10px;background:#254338;color:#fff;padding:11px;font-weight:750}
+.input{border:1px solid var(--line);border-radius:10px;background:#fff;color:#13243a;padding:12px;width:100%;min-width:0}
+.btn{border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--blue-d);padding:11px;font-weight:750}
 .btn:disabled{opacity:.45}
-.range{width:100%;accent-color:#b7f1ab;cursor:pointer}
+.range{width:100%;accent-color:var(--green);cursor:pointer}
 .rangehead{display:flex;justify-content:space-between;align-items:center}
-.value{color:#b7f1ab;font-weight:850}
-.ends{display:flex;justify-content:space-between;color:#97b3a5;font-size:11px}
+.value{color:var(--green-d);font-weight:850}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
 .checkrow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:15px}
-.checkrow input{width:23px;height:23px;accent-color:#a2e5a5}
-.primary{width:100%;border:0;background:#b6f2aa;color:#112c1e;border-radius:14px;padding:16px;margin-top:12px;font-weight:900;font-size:16px}
+.checkrow input{width:23px;height:23px;accent-color:var(--green)}
+.primary{width:100%;border:0;background:var(--blue);color:#fff;border-radius:14px;padding:16px;margin-top:12px;font-weight:900;font-size:16px;box-shadow:0 3px 10px #1667c840}
+.primary.go{background:var(--green);box-shadow:0 3px 10px #17a05d40}
 .primary:disabled{opacity:.5}
-.status{min-height:22px;font-size:12px;color:#c4e2cd;margin-top:12px;line-height:1.5}
-.card{background:#1a342b;border:1px solid #3e6051;border-radius:14px;padding:13px;margin-top:12px}
-.result{width:100%;color:#f0fff2;text-align:left;border:1px solid #507161;background:#234034;border-radius:10px;padding:12px;margin-top:8px}
-.result.active{background:#315e43;border-color:#b4eeb0}
-.result small{display:block;color:#b8d2bc;margin-top:5px;line-height:1.4}
+.status{min-height:22px;font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:12px;box-shadow:0 1px 4px #0d3f7a10}
+.result{width:100%;color:#13243a;text-align:left;border:1px solid var(--line);background:#fafcff;border-radius:10px;padding:12px;margin-top:8px}
+.result.active{background:var(--blue-l);border:2px solid var(--blue)}
+.result small{display:block;color:var(--muted);margin-top:5px;line-height:1.4}
 .row{display:flex;gap:7px}
 .row>*{flex:1;min-width:0}
 .statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:11px 0}
-.stat{background:#233e32;padding:11px;border-radius:10px}
-.stat strong{display:block;font-size:20px}
-.stat small{font-size:11px;color:#b3cabe}
-.caption{font-size:11px;color:#b5c8ba;line-height:1.5}
-.fuelitem{width:100%;text-align:left;color:#efffee;background:#254236;border:1px solid #567961;border-radius:10px;padding:12px;margin-top:7px}
-.fuelitem small{display:block;color:#b1cbb6;margin-top:4px}
-.saved{background:#234034;border:1px solid #507161;border-radius:10px;padding:11px;margin-top:8px}
-.saved small{display:block;color:#b8d2bc;margin:4px 0 9px}
+.stat{background:var(--green-l);padding:11px;border-radius:10px}
+.stat strong{display:block;font-size:20px;color:var(--green-d)}
+.stat small{font-size:11px;color:var(--muted)}
+.caption{font-size:11px;color:var(--muted);line-height:1.5}
+.fuelitem{width:100%;text-align:left;color:#13243a;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:7px}
+.fuelitem small{display:block;color:var(--muted);margin-top:4px}
+.saved{background:#fafcff;border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:8px}
+.saved small{display:block;color:var(--muted);margin:4px 0 9px}
 .saved .row .btn{padding:9px 6px;font-size:13px}
 .hidden{display:none!important}
-.divider{height:1px;background:#355144;margin:18px 0}
-.danger{color:#ffb4a5}
+.divider{height:1px;background:var(--line);margin:18px 0}
+.danger{color:#c0392b}
 .leaflet-container{font:inherit}
 .leaflet-control-attribution{font-size:10px!important}
 /* Ride mode */
-.hud{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#0f241ff2;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0008}
+.hud{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#fff;color:#13243a;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0d3f7a33}
 .hudstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.hudstats strong{display:block;font-size:26px;font-weight:900;letter-spacing:-.5px}
-.hudstats small{font-size:11px;color:#b3cabe}
-.hudmsg{font-size:12px;color:#c4e2cd;text-align:center;margin:8px 0 2px;min-height:16px}
+.hudstats strong{display:block;font-size:26px;font-weight:900;letter-spacing:-.5px;color:var(--blue-d)}
+.hudstats small{font-size:11px;color:var(--muted)}
+.hudmsg{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 2px;min-height:16px}
 .hudbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .big{padding:17px 10px;font-size:17px;border-radius:14px;font-weight:900}
-.end{background:#5a2620;border-color:#8b4036}
+.hudbtns .fuel{background:var(--green);color:#fff;border:0}
+.end{background:#fff;color:#c0392b;border:2px solid #e3a59d}
 .hudfuel{max-height:34dvh;overflow:auto}
-.alert{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:1000;background:#8a2f22;color:#fff;padding:13px 14px;border-radius:12px;font-weight:800;box-shadow:0 4px 18px #0007}
-.alert.ok{background:#2d6b45}
-.alert .btn{margin-top:9px;width:100%;background:#fff2;border-color:#fff6}
+.alert{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:1000;background:#c0392b;color:#fff;padding:13px 14px;border-radius:12px;font-weight:800;box-shadow:0 4px 18px #0005}
+.alert.ok{background:var(--green)}
+.alert .btn{margin-top:9px;width:100%;background:#fff;color:#c0392b;border:0}
 body.riding .header,body.riding .panel,body.riding .hint{display:none!important}
 body.riding .mapbox{position:fixed;inset:0;height:100dvh!important;min-height:0;z-index:1}
 body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
 @media(min-width:800px){
  .app{display:grid;grid-template-columns:420px 1fr;grid-template-rows:65px 1fr}
  .header{grid-column:1/-1}
- .panel{grid-column:1;grid-row:2;height:calc(100dvh - 65px);overflow:auto}
+ .panel{grid-column:1;grid-row:2;height:calc(100dvh - 65px);overflow:auto;border-right:1px solid var(--line)}
  .mapbox{grid-column:2;grid-row:2;height:calc(100dvh - 65px)}
  .hint{max-width:340px}
  .hud{left:auto;right:16px;bottom:16px;width:420px;border-radius:18px}
@@ -98,7 +102,7 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
 </head>
 <body>
 <div class="app">
-<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span style="font-size:11px;color:#d5e3d4;font-weight:500">V1.1</span></div><div class="muted">Built for the ride, not the commute</div></div><span class="badge">Free map data</span></header>
+<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V1.2</span></div><div class="muted">Built for the ride, not the commute</div></div><span class="badge">Free map data</span></header>
 <section class="mapbox"><div id="map" class="map"></div><div class="hint" id="mapHint">Tap the map to set your starting point. Tap “Choose destination on map” to set the destination.</div></section>
 <main class="panel">
 <div class="tabs"><button id="tabLoop" class="tab sel">↻ Round trip</button><button id="tabDest" class="tab">↗ Destination</button></div>
@@ -136,7 +140,7 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
   <div class="stat"><strong id="scen">—</strong><small>Scenery</small></div>
  </div>
  <p id="routeNote" class="caption"></p>
- <button id="startRide" class="primary">▶ Start ride</button>
+ <button id="startRide" class="primary go">▶ Start ride</button>
  <div class="row" style="margin-top:8px"><button id="share" class="btn">📤 Send to nav app</button><button id="fuelBtn" class="btn">⛽ Nearest fuel</button></div>
  <div class="inputrow" style="margin-top:8px"><input id="saveName" class="input" placeholder="Name this ride (optional)" maxlength="60"><button id="saveBtn" class="btn">★ Save</button></div>
  <p class="caption">“Send to nav app” opens your phone’s share sheet — pick OsmAnd or Guru Maps for turn-by-turn directions. On a computer it downloads a GPX file instead.</p>
@@ -168,7 +172,7 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
  <div id="hudMsg" class="hudmsg">Waiting for GPS…</div>
  <div id="hudFuel" class="hudfuel"></div>
  <div class="hudbtns">
-  <button id="hudFuelBtn" class="btn big">⛽ Nearest fuel</button>
+  <button id="hudFuelBtn" class="btn big fuel">⛽ Nearest fuel</button>
   <button id="endRide" class="btn big end">■ End ride</button>
  </div>
  <button id="recenter" class="btn hidden" style="width:100%;margin-top:8px">◎ Re-centre map</button>
@@ -255,7 +259,20 @@ function dist(a,b){const x=(b[1]-a[1])*111.2*Math.cos((a[0]+b[0])*Math.PI/360);r
 function heading(a,b){return Math.atan2((b[1]-a[1])*Math.cos((a[0]+b[0])*Math.PI/360),b[0]-a[0])}
 function cumulative(points){const c=[0];for(let i=1;i<points.length;i++)c.push(c[i-1]+dist(points[i-1],points[i]));return c}
 function segDist(p,a,b){const k=Math.cos(p[0]*Math.PI/180)*111.2,ax=(a[1]-p[1])*k,ay=(a[0]-p[0])*111.2,bx=(b[1]-p[1])*k,by=(b[0]-p[0])*111.2,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;let t=L2?-(ax*dx+ay*dy)/L2:0;t=Math.max(0,Math.min(1,t));return {d:Math.hypot(ax+t*dx,ay+t*dy),t}}
-function bendIndex(points){let sum=0,used=0;for(let i=2;i<points.length;i++){const d1=dist(points[i-2],points[i-1]),d2=dist(points[i-1],points[i]);if(d1<.025||d2<.025)continue;let a=Math.abs(heading(points[i-1],points[i])-heading(points[i-2],points[i-1]));a=Math.min(a,Math.PI*2-a);if(a>2.35)continue;sum+=a;used+=d1}return Math.round(Math.min(100,sum/Math.max(1,used)*2.5))}
+function bendIndex(points){
+ // Share of the ride on genuinely twisty road (0-100). Resample every 50 m, ignore sharp junction turns,
+ // then count 500 m stretches whose bends add up to more than 60 degrees.
+ if(points.length<3)return 0;
+ const rs=[points[0]];let carry=0;
+ for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],d=dist(a,b);let pos=.05-carry;while(pos<=d){const t=pos/d;rs.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);pos+=.05}carry=d-(pos-.05)}
+ if(rs.length<15)return 0;
+ const h=[];for(let i=1;i<rs.length;i++)h.push(heading(rs[i-1],rs[i]));
+ const dh=[0];for(let i=1;i<h.length;i++){let a=Math.abs(h[i]-h[i-1]);a=Math.min(a,Math.PI*2-a);dh.push(a)}
+ const ok=dh.map((a,i)=>(dh[i-1]||0)+a+(dh[i+1]||0)>1.22?0:a);
+ let run=0,twisty=0,wins=0;const W=10,lim=60*Math.PI/180;
+ for(let i=0;i<ok.length;i++){run+=ok[i];if(i>=W)run-=ok[i-W];if(i>=W-1){wins++;if(run>lim)twisty++}}
+ return Math.round(Math.max(0,Math.min(100,(twisty/Math.max(1,wins)-.1)*200)));
+}
 function decode6(str){let i=0,lat=0,lon=0;const out=[];while(i<str.length){const vals=[];for(let j=0;j<2;j++){let shift=0,n=0,b;do{if(i>=str.length)throw Error('Malformed route geometry');b=str.charCodeAt(i++)-63;n|=(b&31)<<shift;shift+=5}while(b>=32);vals.push(n&1?~(n>>1):(n>>1))}lat+=vals[0];lon+=vals[1];out.push([lat/1e6,lon/1e6])}return out}
 function encode6(points){const enc=v=>{v=v<0?~(v<<1):v<<1;let s='';while(v>=32){s+=String.fromCharCode((32|(v&31))+63);v>>=5}return s+String.fromCharCode(v+63)};let out='',pa=0,pb=0;for(const [la,lo] of points){const a=Math.round(la*1e6),b=Math.round(lo*1e6);out+=enc(a-pa)+enc(b-pb);pa=a;pb=b}return out}
 
@@ -290,17 +307,28 @@ async function makeOptions(){
    try{const r=await valhalla([a,wp,b],p.quiet);if(r.km<=direct.km*2.2)opts.push({...r,tag:sign===-1?'Alternative A':'Alternative B'})}catch(e){status('One alternative was unavailable; trying others.')}
   }
  }else{
-  const hours=p.time/60,bearing=Math.random()*360,radius=Math.max(5,(hours*48)/3.7);
-  const loop=async(rad,b)=>({...await valhalla([S.origin,dest(S.origin,rad,b-40),dest(S.origin,rad,b+40),S.origin],p.quiet),tag:'Round trip'});
-  let n=0;
+  // Size each loop so its estimated ride time lands near the slider: measure, rescale, retry (max 3 tries)
+  const target=p.time*60,bearing=Math.random()*360;let rad=Math.max(4,p.time/60*30/3.7),n=0;
+  const loop=async(r,b)=>({...await valhalla([S.origin,dest(S.origin,r,b-40),dest(S.origin,r,b+40),S.origin],p.quiet),tag:'Round trip'});
   for(const shift of [-90,-30,30,90]){
-   n++;status(`Calculating round trip ${n} of 4…`);
-   try{opts.push(await loop(radius,bearing+shift))}
-   catch(e){ // usually a turning point landed in the sea or far from roads: try a tighter loop
-    await sleep(850);try{opts.push({...await loop(radius*.6,bearing+shift),tag:'Round trip (tighter)'})}catch(e2){}
+   n++;let best=null,r=rad;
+   for(let attempt=0;attempt<3;attempt++){
+    status(`Calculating round trip ${n} of 4${attempt?' (adjusting length)':''}…`);
+    let route=null;
+    try{route=await loop(r,bearing+shift)}catch(e){r*=.65;await sleep(850);continue} // turning point in the sea / no roads nearby
+    if(!best||Math.abs(route.seconds-target)<Math.abs(best.seconds-target))best=route;
+    const ratio=route.seconds/target;
+    r=Math.max(2,Math.min(r*2.5,Math.max(r/2.5,r/ratio)));
+    rad=r; // remember the corrected size for the next direction
+    if(ratio>.85&&ratio<1.15)break;
+    await sleep(850);
    }
+   if(best)opts.push(best);
    await sleep(850);
   }
+  // Drop loops that still miss the chosen ride time badly, as long as some good ones remain
+  const near=opts.filter(o=>Math.abs(o.seconds-target)/target<=.3);
+  if(near.length>=2)opts.splice(0,opts.length,...near);
  }
  if(!opts.length)throw Error('No routes available. Try a different starting point or time.');
  const unique=[];
@@ -340,7 +368,7 @@ async function overpass(query,timeoutMs){
 }
 function evenSamples(r,n){const cum=r.cum||(r.cum=cumulative(r.points)),total=cum[cum.length-1],out=[];let j=0;for(let k=0;k<n;k++){const t=n===1?0:total*k/(n-1);while(j<cum.length-1&&cum[j]<t)j++;out.push(r.points[j])}return out}
 async function scoreScenery(routes){
- const per=Math.max(10,Math.floor(150/routes.length));
+ const per=Math.max(10,Math.floor(110/routes.length));
  const samples=routes.map(r=>evenSamples(r,Math.max(8,Math.min(per,Math.round(r.km/1.2)))));
  // One continuous line through every candidate (alternate directions so the line has no long jumps)
  const line=[];samples.forEach((s,i)=>line.push(...(i%2?[...s].reverse():s)));
@@ -390,8 +418,9 @@ function renderOptions(){
 function drawRoute(r,fit=true){
  S.activeRoute=r;if(!r.cum)r.cum=cumulative(r.points);
  if(S.routeLayer)map.removeLayer(S.routeLayer);S.waypointLayers.forEach(x=>map.removeLayer(x));
- S.routeLayer=L.polyline(r.points,{color:'#5fe3a0',opacity:.95,weight:6}).addTo(map);
- S.waypointLayers=(r.via||[]).map(pt=>L.circleMarker(pt,{radius:4,color:'#fff',fillColor:'#319964',fillOpacity:1}).addTo(map));
+ const casing=L.polyline(r.points,{color:'#ffffff',opacity:.95,weight:10}).addTo(map);
+ S.routeLayer=L.polyline(r.points,{color:'#17a05d',opacity:1,weight:6}).addTo(map);
+ S.waypointLayers=[casing,...(r.via||[]).map(pt=>L.circleMarker(pt,{radius:5,color:'#1667c8',weight:3,fillColor:'#ffffff',fillOpacity:1}).addTo(map))];
  if(r.fuelPt)S.waypointLayers.push(L.circleMarker(r.fuelPt,{radius:8,color:'#fff',weight:2,fillColor:'#f0a020',fillOpacity:1}).addTo(map).bindPopup('⛽ '+(r.fuel||'Fuel stop')));
  if(fit)map.fitBounds(S.routeLayer.getBounds(),{padding:[25,25]});
 }
@@ -409,7 +438,7 @@ function scenicText(r){
 }
 function showStats(r){
  $('km').textContent=Math.round(r.km)+' km';$('mins').textContent=fmtTime(r.seconds/60);$('scen').textContent=r.scenic==null?'—':r.scenic+'/100';
- $('routeNote').textContent=`Bend indicator ${r.bend}/100. ${scenicText(r)} Traffic, surface, fuel and closures are NOT verified.${r.fuel?' Includes a fuel stop at '+r.fuel+'.':''}`;
+ $('routeNote').textContent=`Bends ${r.bend}/100 (how much of the ride is on twisty road). ${scenicText(r)} Traffic, surface, fuel and closures are NOT verified.${r.fuel?' Includes a fuel stop at '+r.fuel+'.':''}`;
 }
 
 /* ---------- Fuel ---------- */
@@ -562,7 +591,7 @@ $('recenter').onclick=()=>{if(!S.ride)return;S.ride.follow=true;$('recenter').cl
 
 function onFix(p){
  const pos=[p.coords.latitude,p.coords.longitude];S.gpsPosition=pos;
- if(!S.gpsMarker)S.gpsMarker=L.circleMarker(pos,{radius:9,color:'#fff',weight:3,fillColor:'#258bee',fillOpacity:1}).addTo(map);else S.gpsMarker.setLatLng(pos);
+ if(!S.gpsMarker)S.gpsMarker=L.circleMarker(pos,{radius:9,color:'#fff',weight:3,fillColor:'#1667c8',fillOpacity:1}).addTo(map);else S.gpsMarker.setLatLng(pos);
  const R=S.ride,r=S.activeRoute;if(!R||!r)return;
  const m=progress(r,pos,R.i);
  if(R.i<0||m.d<=.2){R.i=m.i;R.t=m.t;R.along=r.cum[m.i]+m.t*(r.cum[m.i+1]-r.cum[m.i]);}
