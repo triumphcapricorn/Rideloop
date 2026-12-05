@@ -68,6 +68,18 @@ button:focus-visible,input:focus-visible{outline:3px solid #7fb2ef;outline-offse
 .saved{background:#fafcff;border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:8px}
 .saved small{display:block;color:var(--muted);margin:4px 0 9px}
 .saved .row .btn{padding:9px 6px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--blue-d);border-radius:20px;padding:8px 12px;font-size:13px;font-weight:700;min-width:44px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.resrow{display:flex;gap:6px;margin-top:8px;align-items:stretch}
+.resrow .result{margin-top:0;flex:1}
+.reroll{border:1px solid var(--line);background:#fff;color:var(--blue);border-radius:10px;width:48px;font-size:20px;font-weight:800}
+.legend{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin:0 4px 2px 0}
+.dayplan{background:var(--blue-l);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:12px;line-height:1.55}
+.dayplan b{color:var(--blue-d)}
+.dayplan .warn{color:#b03a1e;font-weight:750}
+.wxrow{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #d3e3f7;padding:4px 0}
+.choice{display:block;width:100%;text-align:left;margin-top:6px;font-size:13px}
 .hidden{display:none!important}
 .divider{height:1px;background:var(--line);margin:18px 0}
 .danger{color:#c0392b}
@@ -102,23 +114,27 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
 </head>
 <body>
 <div class="app">
-<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V1.2</span></div><div class="muted">Built for the ride, not the commute</div></div><span class="badge">Free map data</span></header>
+<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V1.3</span></div><div class="muted">Built for the ride, not the commute</div></div><span class="badge">Free map data</span></header>
 <section class="mapbox"><div id="map" class="map"></div><div class="hint" id="mapHint">Tap the map to set your starting point. Tap “Choose destination on map” to set the destination.</div></section>
 <main class="panel">
 <div class="tabs"><button id="tabLoop" class="tab sel">↻ Round trip</button><button id="tabDest" class="tab">↗ Destination</button></div>
 <h1 class="title" id="heading">Where shall we ride?</h1>
 <p class="sub">Find road-following motorcycle routes. All times and route scores are estimates.</p>
 <label class="lbl" for="start">Starting point</label>
-<div class="inputrow"><input id="start" class="input" readonly aria-label="Starting point"><button id="locate" class="btn" title="Use my GPS">◎ GPS</button></div>
+<div class="inputrow"><input id="start" class="input" aria-label="Starting point" placeholder="Address, town, or tap the map" autocomplete="off"><button id="searchStart" class="btn" title="Search">🔍</button><button id="locate" class="btn" title="Use my GPS">◎ GPS</button></div>
+<div id="startChoices"></div>
 <div id="destArea" class="hidden">
  <label class="lbl" for="destination">Destination</label>
  <div class="inputrow"><input id="destination" class="input" placeholder="Search town or place" autocomplete="off"><button id="searchDest" class="btn">Search</button></div>
+ <div id="destChoices"></div>
  <button id="pickDest" class="btn" style="margin-top:8px;width:100%">📍 Choose destination on map</button>
 </div>
 <div id="timeArea">
  <label class="lbl rangehead" for="time">Riding time <span class="value" id="timeVal">3h 00m</span></label>
  <input id="time" class="range" type="range" min="30" max="480" step="15" value="180">
  <div class="ends"><span>30 minutes</span><span>8 hours</span></div>
+ <span class="lbl">Head towards</span>
+ <div class="chips" id="dirChips"></div>
 </div>
 <label class="lbl rangehead" for="winding">Winding roads <span class="value" id="windVal">High · 70</span></label>
 <input id="winding" class="range" type="range" min="0" max="100" step="5" value="70">
@@ -127,6 +143,10 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
 <input id="scenic" class="range" type="range" min="0" max="100" step="5" value="55">
 <div class="ends"><span>Ignore scenery</span><span>More scenery</span></div>
 <label class="checkrow" for="quiet"><span><b>Prefer quiet roads</b><br><span class="muted">Favour smaller roads over main highways</span></span><input id="quiet" type="checkbox" checked></label>
+<span class="lbl" style="margin-top:4px">Avoid</span>
+<div class="chips" id="avoidChips"></div>
+<label class="lbl" for="leaveAt">Leaving</label>
+<input id="leaveAt" class="input" type="datetime-local">
 <p class="caption">Sealed roads strongly preferred. Scenery is estimated from map data near the road — coastline, lakes and rivers, national parks and forest, lookouts and peaks — and is not verified. Set Scenic to 0 to skip the scenery check (faster).</p>
 <button id="generate" class="primary">Find my ride →</button>
 <div id="status" class="status" aria-live="polite">Ready. Set your starting point or use GPS.</div>
@@ -140,17 +160,19 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
   <div class="stat"><strong id="scen">—</strong><small>Scenery</small></div>
  </div>
  <p id="routeNote" class="caption"></p>
+ <div id="dayPlan" class="dayplan hidden"></div>
  <button id="startRide" class="primary go">▶ Start ride</button>
  <div class="row" style="margin-top:8px"><button id="share" class="btn">📤 Send to nav app</button><button id="fuelBtn" class="btn">⛽ Nearest fuel</button></div>
+ <div class="row" style="margin-top:8px"><button id="planFuel" class="btn">⛽ Plan fuel stops</button><button id="foodBtn" class="btn">☕ Coffee &amp; food</button></div>
  <div class="inputrow" style="margin-top:8px"><input id="saveName" class="input" placeholder="Name this ride (optional)" maxlength="60"><button id="saveBtn" class="btn">★ Save</button></div>
  <p class="caption">“Send to nav app” opens your phone’s share sheet — pick OsmAnd or Guru Maps for turn-by-turn directions. On a computer it downloads a GPX file instead.</p>
- <div id="fuelSection" class="hidden"><div class="divider"></div><b>Nearby petrol stations</b><p class="caption">Nearby by straight-line distance; the road detour is calculated when you pick one. Opening hours and fuel availability may be unknown.</p><div id="fuelList"></div></div>
- <div class="row" style="margin-top:10px"><button id="resetFuel" class="btn hidden">Remove fuel detour</button></div>
+ <div id="fuelSection" class="hidden"><div class="divider"></div><b id="stopsTitle">Nearby petrol stations</b><p id="stopsNote" class="caption"></p><div id="fuelList"></div></div>
+ <div class="row" style="margin-top:10px"><button id="resetFuel" class="btn hidden">Remove added stops</button></div>
 </section>
 
 <section id="savedCard" class="card hidden"><b>Saved rides</b><p class="caption" style="margin:4px 0 0">Stored on this device only.</p><div id="savedList"></div></section>
 
-<section class="card"><b>Fuel range settings</b><p class="caption">For longer rides, we’ll remind you to consider refuelling. Automatic fuel stops based on verified range are not yet implemented.</p>
+<section class="card"><b>Fuel range settings</b><p class="caption">For longer rides, we’ll remind you to consider refuelling. “Plan fuel stops” uses these numbers to suggest servos along the route.</p>
  <div class="row"><label style="font-size:12px">Full tank range (km)<input id="tank" class="input" type="number" min="80" max="1000" step="10" value="250"></label><label style="font-size:12px">Safety reserve (km)<input id="reserve" class="input" type="number" min="10" max="300" step="10" value="50"></label></div>
  <p id="fuelAdvice" class="caption"></p>
 </section>
@@ -224,14 +246,26 @@ $('pickDest').onclick=()=>{S.pick=!S.pick;$('pickDest').textContent=S.pick?'Tap 
 /* ---------- Preferences ---------- */
 function fmtTime(min){min=Math.max(0,Math.round(min));return `${Math.floor(min/60)}h ${String(min%60).padStart(2,'0')}m`}
 function word(n){return n<25?'Low':n<50?'Moderate':n<75?'High':'Very high'}
-function prefs(){return {time:Number($('time').value),wind:Number($('winding').value),scenic:Number($('scenic').value),quiet:$('quiet').checked}}
+const DIRS=[['Any',null],['N',0],['NE',45],['E',90],['SE',135],['S',180],['SW',225],['W',270],['NW',315]];
+const AVOIDS=[['tolls','Tolls'],['motorways','Motorways'],['ferries','Ferries'],['unsealed','Unsealed']];
+const pick={dir:null,avoid:{tolls:false,motorways:false,ferries:true,unsealed:true}};
+function prefs(){return {time:Number($('time').value),wind:Number($('winding').value),scenic:Number($('scenic').value),quiet:$('quiet').checked,dir:pick.dir,avoid:{...pick.avoid}}}
+function chipRow(box,items,isOn,onTap){box.replaceChildren();for(const [label,val] of items){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=label;b.setAttribute('aria-pressed',isOn(val));b.onclick=()=>{onTap(val);sync();drawChips()};box.append(b)}}
+function drawChips(){
+ chipRow($('dirChips'),DIRS,v=>pick.dir===v,v=>{pick.dir=v});
+ chipRow($('avoidChips'),AVOIDS.map(([k,l])=>[l,k]),k=>!!pick.avoid[k],k=>{pick.avoid[k]=!pick.avoid[k]});
+}
 function sync(){
  const p=prefs();$('timeVal').textContent=fmtTime(p.time);$('windVal').textContent=word(p.wind)+' · '+p.wind;
  $('scenicVal').textContent=p.scenic===0?'Off · 0':word(p.scenic)+' · '+p.scenic;
  store.set(PREFS_KEY,{...p,tank:$('tank').value,reserve:$('reserve').value});fuelAdvice();
 }
 function fuelAdvice(){const tank=Number($('tank').value),reserve=Number($('reserve').value);$('fuelAdvice').textContent=tank>reserve&&reserve>=0?`Conservative leg planning threshold: ${tank-reserve} km (assuming a full tank).`:'Set a range greater than your reserve.'}
-(()=>{const p=store.get(PREFS_KEY,{});if(Number.isFinite(p.time))$('time').value=p.time;if(Number.isFinite(p.wind))$('winding').value=p.wind;if(Number.isFinite(p.scenic))$('scenic').value=p.scenic;if(typeof p.quiet==='boolean')$('quiet').checked=p.quiet;if(p.tank)$('tank').value=p.tank;if(p.reserve)$('reserve').value=p.reserve})();
+(()=>{const p=store.get(PREFS_KEY,{});if(Number.isFinite(p.time))$('time').value=p.time;if(Number.isFinite(p.wind))$('winding').value=p.wind;if(Number.isFinite(p.scenic))$('scenic').value=p.scenic;if(typeof p.quiet==='boolean')$('quiet').checked=p.quiet;if(p.tank)$('tank').value=p.tank;if(p.reserve)$('reserve').value=p.reserve;if(p.dir===null||Number.isFinite(p.dir))pick.dir=p.dir??null;if(p.avoid)Object.assign(pick.avoid,p.avoid)})();
+drawChips();
+(()=>{const d=new Date(Date.now()+15*60000);d.setMinutes(Math.ceil(d.getMinutes()/15)*15,0,0);const z=x=>String(x).padStart(2,'0');$('leaveAt').value=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`})();
+$('leaveAt').addEventListener('change',()=>{if(S.activeRoute)dayPlan(S.activeRoute)});
+const leaveTime=()=>{const t=new Date($('leaveAt').value);return isNaN(t)?new Date():t};
 ['time','winding','scenic','quiet','tank','reserve'].forEach(id=>$(id).addEventListener('input',sync));
 sync();
 
@@ -241,17 +275,26 @@ $('locate').onclick=()=>{
  navigator.geolocation.getCurrentPosition(p=>{setOrigin({lat:p.coords.latitude,lng:p.coords.longitude});map.setView(S.origin,12);status('Current location selected.')},
   e=>status('GPS error: '+e.message+'. Use the map instead.',true),{enableHighAccuracy:true,timeout:16000,maximumAge:20000});
 };
-$('searchDest').onclick=async()=>{
- const q=$('destination').value.trim();if(q.length<3){status('Enter at least 3 characters for destination search.',true);return}
- status('Searching for a destination…');$('searchDest').disabled=true;
- try{
-  const res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}});
-  if(!res.ok)throw Error('Geocoding service unavailable');
-  const places=await res.json();if(!places.length)throw Error('No destination found — tap the map instead');
-  setDestination({lat:Number(places[0].lat),lng:Number(places[0].lon)},places[0].display_name.split(',').slice(0,2).join(','));
-  map.fitBounds([S.origin,S.destination],{padding:[45,45]});
- }catch(e){status(e.message,true)}finally{$('searchDest').disabled=false}
-};
+async function geocode(q){
+ const [la,lo]=S.origin,vb=[lo-1.5,la+1.5,lo+1.5,la-1.5].map(x=>x.toFixed(3)).join(',');
+ const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&viewbox=${vb}&q=`+encodeURIComponent(q),{headers:{'Accept':'application/json'}});
+ if(!res.ok)throw Error('Address search unavailable right now');
+ const places=await res.json();if(!places.length)throw Error('Nothing found — try adding the suburb or town, or tap the map');
+ return places.map(x=>({lat:Number(x.lat),lng:Number(x.lon),name:x.display_name.split(',').slice(0,3).join(',')}));
+}
+function showChoices(box,list,onPick){box.replaceChildren();for(const c of list){const b=document.createElement('button');b.className='btn choice';b.textContent=c.name;b.onclick=()=>{box.replaceChildren();onPick(c)};box.append(b)}}
+async function runSearch(input,btn,box,onPick){
+ const q=$(input).value.trim();if(q.length<3){status('Type at least 3 characters to search.',true);return}
+ status('Searching…');$(btn).disabled=true;
+ try{const list=await geocode(q);if(list.length===1){$(box).replaceChildren();onPick(list[0])}else{showChoices($(box),list,onPick);status('Pick the right place from the list.')}}
+ catch(e){status(e.message,true)}finally{$(btn).disabled=false}
+}
+const pickDest=c=>{setDestination(c,c.name);map.fitBounds([S.origin,S.destination],{padding:[45,45]})};
+const pickStart=c=>{setOrigin(c);$('start').value=c.name;map.setView(S.origin,12)};
+$('searchDest').onclick=()=>runSearch('destination','searchDest','destChoices',pickDest);
+$('searchStart').onclick=()=>runSearch('start','searchStart','startChoices',pickStart);
+$('destination').addEventListener('keydown',e=>{if(e.key==='Enter')$('searchDest').click()});
+$('start').addEventListener('keydown',e=>{if(e.key==='Enter')$('searchStart').click()});
 
 /* ---------- Geometry ---------- */
 function dest(point,km,bearing){const R=6371,d=km/R,t=bearing*Math.PI/180,p=point[0]*Math.PI/180,l=point[1]*Math.PI/180;const p2=Math.asin(Math.sin(p)*Math.cos(d)+Math.cos(p)*Math.sin(d)*Math.cos(t));const l2=l+Math.atan2(Math.sin(t)*Math.sin(d)*Math.cos(p),Math.cos(d)-Math.sin(p)*Math.sin(p2));return [p2*180/Math.PI,((l2*180/Math.PI+540)%360)-180]}
@@ -259,33 +302,53 @@ function dist(a,b){const x=(b[1]-a[1])*111.2*Math.cos((a[0]+b[0])*Math.PI/360);r
 function heading(a,b){return Math.atan2((b[1]-a[1])*Math.cos((a[0]+b[0])*Math.PI/360),b[0]-a[0])}
 function cumulative(points){const c=[0];for(let i=1;i<points.length;i++)c.push(c[i-1]+dist(points[i-1],points[i]));return c}
 function segDist(p,a,b){const k=Math.cos(p[0]*Math.PI/180)*111.2,ax=(a[1]-p[1])*k,ay=(a[0]-p[0])*111.2,bx=(b[1]-p[1])*k,by=(b[0]-p[0])*111.2,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;let t=L2?-(ax*dx+ay*dy)/L2:0;t=Math.max(0,Math.min(1,t));return {d:Math.hypot(ax+t*dx,ay+t*dy),t}}
-function bendIndex(points){
- // Share of the ride on genuinely twisty road (0-100). Resample every 50 m, ignore sharp junction turns,
- // then count 500 m stretches whose bends add up to more than 60 degrees.
- if(points.length<3)return 0;
- const rs=[points[0]];let carry=0;
- for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],d=dist(a,b);let pos=.05-carry;while(pos<=d){const t=pos/d;rs.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);pos+=.05}carry=d-(pos-.05)}
- if(rs.length<15)return 0;
- const h=[];for(let i=1;i<rs.length;i++)h.push(heading(rs[i-1],rs[i]));
+function resample50(points){const rs=[points[0]];let carry=0;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],d=dist(a,b);let pos=.05-carry;while(pos<=d){const t=pos/d;rs.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);pos+=.05}carry=d-(pos-.05)}return rs}
+function curveData(points){
+ // Resample every 50 m, ignore sharp junction turns, flag 500 m stretches whose bends add up to > 60 degrees
+ const rs=resample50(points),n=rs.length,mask=new Uint8Array(n);if(n<15)return {rs,mask,score:0};
+ const h=[];for(let i=1;i<n;i++)h.push(heading(rs[i-1],rs[i]));
  const dh=[0];for(let i=1;i<h.length;i++){let a=Math.abs(h[i]-h[i-1]);a=Math.min(a,Math.PI*2-a);dh.push(a)}
  const ok=dh.map((a,i)=>(dh[i-1]||0)+a+(dh[i+1]||0)>1.22?0:a);
  let run=0,twisty=0,wins=0;const W=10,lim=60*Math.PI/180;
- for(let i=0;i<ok.length;i++){run+=ok[i];if(i>=W)run-=ok[i-W];if(i>=W-1){wins++;if(run>lim)twisty++}}
- return Math.round(Math.max(0,Math.min(100,(twisty/Math.max(1,wins)-.1)*200)));
+ for(let i=0;i<ok.length;i++){run+=ok[i];if(i>=W)run-=ok[i-W];if(i>=W-1){wins++;if(run>lim){twisty++;for(let j=i-W+1;j<=i+1;j++)mask[j]=1}}}
+ return {rs,mask,score:Math.round(Math.max(0,Math.min(100,(twisty/Math.max(1,wins)-.1)*200)))};
+}
+function bendIndex(points){return points.length<3?0:curveData(points).score}
+function twistyRuns(points){const {rs,mask}=curveData(points),runs=[];let cur=[];for(let i=0;i<rs.length;i++){if(mask[i])cur.push(rs[i]);else{if(cur.length>=6)runs.push(cur);cur=[]}}if(cur.length>=6)runs.push(cur);return runs}
+function repeatShare(points){
+ // Share of the ride that goes back over road already ridden (1.5 km+ earlier), on a ~45 m grid
+ const rs=resample50(points);if(rs.length<40)return 0;const seen=new Map();let rep=0;
+ const key=(a,b)=>a+':'+b;
+ rs.forEach((p,i)=>{const a=Math.round(p[0]*2500),b=Math.round(p[1]*2100);let hit=false;
+  for(let x=-1;x<=1&&!hit;x++)for(let y=-1;y<=1&&!hit;y++){const j=seen.get(key(a+x,b+y));if(j!==undefined&&i-j>30)hit=true}
+  if(hit)rep++;const k=key(a,b);if(!seen.has(k))seen.set(k,i)});
+ return rep/rs.length;
 }
 function decode6(str){let i=0,lat=0,lon=0;const out=[];while(i<str.length){const vals=[];for(let j=0;j<2;j++){let shift=0,n=0,b;do{if(i>=str.length)throw Error('Malformed route geometry');b=str.charCodeAt(i++)-63;n|=(b&31)<<shift;shift+=5}while(b>=32);vals.push(n&1?~(n>>1):(n>>1))}lat+=vals[0];lon+=vals[1];out.push([lat/1e6,lon/1e6])}return out}
 function encode6(points){const enc=v=>{v=v<0?~(v<<1):v<<1;let s='';while(v>=32){s+=String.fromCharCode((32|(v&31))+63);v>>=5}return s+String.fromCharCode(v+63)};let out='',pa=0,pb=0;for(const [la,lo] of points){const a=Math.round(la*1e6),b=Math.round(lo*1e6);out+=enc(a-pa)+enc(b-pb);pa=a;pb=b}return out}
 
 /* ---------- Routing ---------- */
-async function valhalla(positions,quiet){
- const payload={locations:positions.map(([lat,lon])=>({lat,lon,type:'break'})),costing:'motorcycle',costing_options:{motorcycle:{use_highways:quiet?.05:.4,use_trails:0}},units:'kilometers'};
+async function valhalla(positions){
+ const p=prefs(),av=p.avoid;
+ const mc={use_highways:av.motorways?0:(p.quiet?.05:.4),use_tolls:av.tolls?0:.5,use_ferry:av.ferries?0:.5,use_trails:0};
+ if(av.unsealed)mc.exclude_unpaved=true;
+ const payload={locations:positions.map(([lat,lon])=>({lat,lon,type:'break'})),costing:'motorcycle',costing_options:{motorcycle:mc},units:'kilometers'};
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000);
  try{
   const response=await fetch(VALHALLA,{method:'POST',headers:{'Content-Type':'application/json','X-Client-Id':'RideLoop-personal-prototype'},body:JSON.stringify(payload),signal:ctrl.signal});
   if(!response.ok){let msg='Routing error '+response.status;try{const j=await response.json();if(j.error)msg=j.error}catch{}throw Error(msg)}
   const data=await response.json();if(!data.trip||!data.trip.legs)throw Error(data.error||'No usable road route');
-  const points=[];for(const leg of data.trip.legs){const p=decode6(leg.shape);points.push(...(points.length?p.slice(1):p))}
-  return {points,km:data.trip.summary.length,seconds:data.trip.summary.time,bend:bendIndex(points),via:positions.slice(1,-1),fuel:null,fuelPt:null,scenic:null,sc:null};
+  const points=[],man=[],legs=data.trip.legs;
+  legs.forEach((leg,li)=>{
+   const off=points.length?points.length-1:0,pts=decode6(leg.shape);points.push(...(points.length?pts.slice(1):pts));
+   for(const m of leg.maneuvers||[]){
+    if(li>0&&[1,2,3].includes(m.type))continue;              // "start" at an intermediate waypoint
+    if(li<legs.length-1&&[4,5,6].includes(m.type))continue;  // "arrive" at an intermediate waypoint
+    man.push({i:m.begin_shape_index+off,text:m.instruction,say:m.verbal_pre_transition_instruction||m.instruction,type:m.type,street:(m.street_names||[])[0]||''});
+   }
+  });
+  return {points,man,km:data.trip.summary.length,seconds:data.trip.summary.time,bend:bendIndex(points),repeat:repeatShare(points),
+   toll:!!data.trip.summary.has_toll,ferry:!!data.trip.summary.has_ferry,via:positions.slice(1,-1),fuel:null,fuelPt:null,scenic:null,sc:null};
  }catch(e){if(e.name==='AbortError')throw Error('routing service timed out');throw e}finally{clearTimeout(timer)}
 }
 function clearRoutes(){
@@ -295,44 +358,57 @@ function clearRoutes(){
  $('results').classList.add('hidden');$('fuelSection').classList.add('hidden');$('resetFuel').classList.add('hidden');
 }
 
+const loopCost=(r,target)=>Math.abs(r.seconds-target)/target+r.repeat*1.2;
+async function fitLoop(bearing,rad,target,note){
+ // Try up to 3 sizes for this direction; prefer close-to-target time and little doubling back
+ let best=null,r=rad;
+ const loop=async(rr,b)=>({...await valhalla([S.origin,dest(S.origin,rr,b-40),dest(S.origin,rr,b+40),S.origin]),tag:'Round trip'});
+ for(let attempt=0;attempt<3;attempt++){
+  if(attempt)note(' (adjusting)');
+  let route=null;
+  try{route=await loop(r,bearing)}catch(e){r*=.65;await sleep(850);continue} // turning point in the sea / no roads nearby
+  route.rad=r;if(!best||loopCost(route,target)<loopCost(best,target))best=route;
+  const ratio=route.seconds/target;r=Math.max(2,Math.min(r*2.5,Math.max(r/2.5,r/ratio)));
+  if(ratio>.85&&ratio<1.15&&route.repeat<.2)break;
+  await sleep(850);
+ }
+ if(best&&best.repeat>=.2){ // still doubling back a lot: nudge the direction once
+  note(' (avoiding the same road back)');
+  try{await sleep(850);const alt=await loop(best.rad,bearing+35);alt.rad=best.rad;if(loopCost(alt,target)<loopCost(best,target))best=alt}catch(e){}
+ }
+ if(best)best.rad=Math.max(2,Math.min(best.rad*2.5,best.rad*target/best.seconds));
+ return best;
+}
 async function makeOptions(){
  const p=prefs(),opts=[];S.scenicError=null;
  if(S.mode==='destination'){
   if(!S.destination)throw Error('Choose a destination first.');
   const a=S.origin,b=S.destination;
-  const direct=await valhalla([a,b],p.quiet);opts.push({...direct,tag:'Direct'});
+  const direct=await valhalla([a,b]);opts.push({...direct,tag:'Direct'});
   const d=dist(a,b),bearing=heading(a,b)*180/Math.PI;const mid=dest(a,Math.max(5,d*.52),(bearing+360)%360);
   for(const sign of [-1,1]){
    const wp=dest(mid,Math.min(25,Math.max(3,d*.19)),(bearing+sign*90+360)%360);await sleep(850);
-   try{const r=await valhalla([a,wp,b],p.quiet);if(r.km<=direct.km*2.2)opts.push({...r,tag:sign===-1?'Alternative A':'Alternative B'})}catch(e){status('One alternative was unavailable; trying others.')}
+   try{const r=await valhalla([a,wp,b]);if(r.km<=direct.km*2.2)opts.push({...r,tag:sign===-1?'Alternative A':'Alternative B'})}catch(e){status('One alternative was unavailable; trying others.')}
   }
  }else{
   // Size each loop so its estimated ride time lands near the slider: measure, rescale, retry (max 3 tries)
-  const target=p.time*60,bearing=Math.random()*360;let rad=Math.max(4,p.time/60*30/3.7),n=0;
-  const loop=async(r,b)=>({...await valhalla([S.origin,dest(S.origin,r,b-40),dest(S.origin,r,b+40),S.origin],p.quiet),tag:'Round trip'});
-  for(const shift of [-90,-30,30,90]){
-   n++;let best=null,r=rad;
-   for(let attempt=0;attempt<3;attempt++){
-    status(`Calculating round trip ${n} of 4${attempt?' (adjusting length)':''}…`);
-    let route=null;
-    try{route=await loop(r,bearing+shift)}catch(e){r*=.65;await sleep(850);continue} // turning point in the sea / no roads nearby
-    if(!best||Math.abs(route.seconds-target)<Math.abs(best.seconds-target))best=route;
-    const ratio=route.seconds/target;
-    r=Math.max(2,Math.min(r*2.5,Math.max(r/2.5,r/ratio)));
-    rad=r; // remember the corrected size for the next direction
-    if(ratio>.85&&ratio<1.15)break;
-    await sleep(850);
-   }
-   if(best)opts.push(best);
+  const target=p.time*60;let n=0;
+  const centre=p.dir==null?Math.random()*360:p.dir,shifts=p.dir==null?[-90,-30,30,90]:[-45,-15,15,45];
+  let rad=S.loopRad&&S.loopRadTime===p.time?S.loopRad:Math.max(4,p.time/60*30/3.7);
+  for(const shift of shifts){
+   n++;status(`Calculating round trip ${n} of 4…`);
+   const r=await fitLoop(centre+shift,rad,target,m=>status(`Calculating round trip ${n} of 4${m}…`));
+   if(r){opts.push(r);rad=r.rad}
    await sleep(850);
   }
+  S.loopRad=rad;S.loopRadTime=p.time;
   // Drop loops that still miss the chosen ride time badly, as long as some good ones remain
   const near=opts.filter(o=>Math.abs(o.seconds-target)/target<=.3);
   if(near.length>=2)opts.splice(0,opts.length,...near);
  }
  if(!opts.length)throw Error('No routes available. Try a different starting point or time.');
  const unique=[];
- for(const r of opts){r.mode=S.mode;const signature=Math.round(r.km/5)+'/'+Math.round(r.seconds/600)+'/'+Math.round(r.bend/10);if(!unique.some(x=>x.signature===signature))unique.push({...r,signature})}
+ for(const r of opts){r.mode=S.mode;const signature=Math.round(r.km/5)+'/'+Math.round(r.seconds/600)+'/'+Math.round(r.bend/10)+'/'+Math.round(r.repeat*10);if(!unique.some(x=>x.signature===signature))unique.push({...r,signature})}
  if(p.scenic>0){
   status(`Checking scenery along ${unique.length} route${unique.length>1?'s':''}… (up to a minute)`);
   try{await scoreScenery(unique)}catch(e){S.scenicError=e.message;unique.forEach(r=>{r.scenic=null;r.sc=null})}
@@ -341,7 +417,7 @@ async function makeOptions(){
 }
 function rank(list,p){
  const direct=list.find(r=>r.tag==='Direct');
- const val=r=>{let v=r.bend*p.wind/100+(r.scenic??0)*p.scenic/100;if(r.mode==='loop')v-=Math.abs(r.seconds/60-p.time)/5;else if(direct)v-=(r.seconds-direct.seconds)/240;return v};
+ const val=r=>{let v=r.bend*p.wind/100+(r.scenic??0)*p.scenic/100-(r.repeat||0)*60;if(r.mode==='loop')v-=Math.abs(r.seconds/60-p.time)/5;else if(direct)v-=(r.seconds-direct.seconds)/240;return v};
  return list.sort((a,b)=>val(b)-val(a));
 }
 
@@ -406,39 +482,65 @@ $('generate').onclick=async()=>{
  }catch(e){status('Could not plan ride: '+e.message,true)}
  finally{S.busy=false;$('generate').disabled=false}
 };
+function routeLine(r){return `Bends ${r.bend}/100 · Scenery ${r.scenic==null?'—':r.scenic+'/100'}${r.repeat>=.1?` · ${Math.round(r.repeat*100)}% same road back`:''} · ${r.tag}`}
 function renderOptions(){
  $('results').classList.remove('hidden');const holder=$('options');holder.replaceChildren();
  S.options.forEach((r,i)=>{
+  const row=document.createElement('div');row.className='resrow';
   const b=document.createElement('button');b.className='result';
   const text=document.createElement('strong');text.textContent=`Route ${i+1} · ${Math.round(r.km)} km · ${fmtTime(r.seconds/60)}`;
-  const note=document.createElement('small');note.textContent=`Bends ${r.bend}/100 · Scenery ${r.scenic==null?'—':r.scenic+'/100'} · ${r.tag}`;
-  b.append(text,note);b.onclick=()=>select(i);holder.append(b);
+  const note=document.createElement('small');note.textContent=routeLine(r);
+  b.append(text,note);b.onclick=()=>select(i);
+  const rr=document.createElement('button');rr.className='reroll';rr.textContent='↻';rr.title='Try a different route instead of this one';rr.setAttribute('aria-label','Reroll route '+(i+1));rr.onclick=()=>reroll(i,rr);
+  row.append(b);if(r.tag!=='Saved ride'&&r.tag!=='Direct')row.append(rr);holder.append(row);
  });
+}
+async function reroll(i,btn){
+ if(S.busy||S.ride)return;S.busy=true;btn.disabled=true;btn.textContent='…';const p=prefs(),old=S.options[i];
+ try{
+  let r=null;
+  if(old.mode==='loop'){
+   const base=p.dir==null?Math.random()*360:p.dir+(Math.random()*120-60);
+   status(`Finding a different round trip for route ${i+1}…`);
+   r=await fitLoop(base,old.rad||S.loopRad||10,p.time*60,m=>status(`Finding a different round trip${m}…`));
+  }else{
+   const a=S.origin,b=S.destination,d=dist(a,b),bear=heading(a,b)*180/Math.PI;
+   const mid=dest(a,d*(.3+Math.random()*.4),(bear+360)%360),wp=dest(mid,Math.min(30,Math.max(3,d*(.1+Math.random()*.25))),(bear+(Math.random()<.5?-90:90)+360)%360);
+   status(`Finding a different route for route ${i+1}…`);
+   r={...await valhalla([a,wp,b]),tag:'Alternative'};
+  }
+  if(!r)throw Error('no other route found here');
+  r.mode=old.mode;
+  if(p.scenic>0){status('Checking scenery…');try{await scoreScenery([r])}catch(e){r.scenic=null}}
+  S.options[i]=r;renderOptions();select(i);status(`Route ${i+1} replaced: ${Math.round(r.km)} km, ${fmtTime(r.seconds/60)}.`);
+ }catch(e){status('Could not find a different route: '+e.message,true)}
+ finally{S.busy=false;btn.disabled=false;btn.textContent='↻'}
 }
 function drawRoute(r,fit=true){
  S.activeRoute=r;if(!r.cum)r.cum=cumulative(r.points);
  if(S.routeLayer)map.removeLayer(S.routeLayer);S.waypointLayers.forEach(x=>map.removeLayer(x));
  const casing=L.polyline(r.points,{color:'#ffffff',opacity:.95,weight:10}).addTo(map);
  S.routeLayer=L.polyline(r.points,{color:'#17a05d',opacity:1,weight:6}).addTo(map);
- S.waypointLayers=[casing,...(r.via||[]).map(pt=>L.circleMarker(pt,{radius:5,color:'#1667c8',weight:3,fillColor:'#ffffff',fillOpacity:1}).addTo(map))];
- if(r.fuelPt)S.waypointLayers.push(L.circleMarker(r.fuelPt,{radius:8,color:'#fff',weight:2,fillColor:'#f0a020',fillOpacity:1}).addTo(map).bindPopup('⛽ '+(r.fuel||'Fuel stop')));
+ const twisty=twistyRuns(r.points).map(run=>L.polyline(run,{color:'#1667c8',opacity:1,weight:6}).addTo(map));
+ S.waypointLayers=[casing,...twisty,...(r.via||[]).map(pt=>L.circleMarker(pt,{radius:5,color:'#1667c8',weight:3,fillColor:'#ffffff',fillOpacity:1}).addTo(map))];
+ for(const st of stopsOf(r))S.waypointLayers.push(L.circleMarker(st.pt,{radius:8,color:'#fff',weight:2,fillColor:st.kind==='food'?'#8a5a2b':'#f0a020',fillOpacity:1}).addTo(map).bindPopup((st.kind==='food'?'☕ ':'⛽ ')+st.name));
  if(fit)map.fitBounds(S.routeLayer.getBounds(),{padding:[25,25]});
 }
 function select(i){
  S.selected=i;S.baseRoute=S.options[i];drawRoute(S.baseRoute);
- $('options').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j));
- showStats(S.baseRoute);$('fuelSection').classList.add('hidden');$('resetFuel').classList.add('hidden');
+ $('options').querySelectorAll('.result').forEach((b,j)=>b.classList.toggle('active',i===j));
+ showStats(S.baseRoute);dayPlan(S.baseRoute);$('fuelSection').classList.add('hidden');$('resetFuel').classList.add('hidden');
  const threshold=Number($('tank').value)-Number($('reserve').value);
- if(S.baseRoute.km>threshold&&threshold>0)status(`Fuel planning reminder: ${Math.round(S.baseRoute.km)} km exceeds your ${threshold} km conservative leg threshold. Find fuel stops before riding.`);
+ if(S.baseRoute.km>threshold&&threshold>0)status(`Fuel: this ride (${Math.round(S.baseRoute.km)} km) is longer than your ${threshold} km between fills. Tap “Plan fuel stops”.`);
 }
 const pct=x=>Math.round(x*100)+'%';
 function scenicText(r){
  if(r.scenic==null)return S.scenicError?`Scenery check unavailable (${S.scenicError}).`:'Scenery not scored (Scenic slider at 0).';
- return `Scenery ${r.scenic}/100: about ${pct(r.sc.wet)} of the ride near coast or water, ${pct(r.sc.green)} through parks or forest, ${r.sc.views} lookout${r.sc.views===1?'':'s'}/peak${r.sc.views===1?'':'s'} nearby.`;
+ return `Scenery ${r.scenic}/100: about ${pct(r.sc.wet)} of the ride near coast or water, ${pct(r.sc.green)} through parks or forest, ${r.sc.views>20?'plenty of':r.sc.views} lookout${r.sc.views===1?'':'s'}/peak${r.sc.views===1?'':'s'} nearby.`;
 }
 function showStats(r){
  $('km').textContent=Math.round(r.km)+' km';$('mins').textContent=fmtTime(r.seconds/60);$('scen').textContent=r.scenic==null?'—':r.scenic+'/100';
- $('routeNote').textContent=`Bends ${r.bend}/100 (how much of the ride is on twisty road). ${scenicText(r)} Traffic, surface, fuel and closures are NOT verified.${r.fuel?' Includes a fuel stop at '+r.fuel+'.':''}`;
+ $('routeNote').replaceChildren();const lg=document.createElement('span');lg.className='legend';lg.style.background='#1667c8';$('routeNote').append(lg,`Blue = twistiest sections. Bends ${r.bend}/100. ${scenicText(r)}${r.repeat>=.1?` About ${Math.round(r.repeat*100)}% of the ride goes back over the same road.`:''}${r.toll?' Includes a toll road.':''}${r.ferry?' Includes a ferry.':''} Traffic, surface, fuel and closures are NOT verified.${stopsOf(r).length?' Stops: '+stopsOf(r).map(x=>x.name).join(', ')+'.':''}`);
 }
 
 /* ---------- Fuel ---------- */
@@ -462,30 +564,147 @@ function renderFuel(container,items,onDone){
   b.append(t,s);b.onclick=async()=>{const ok=await addFuel(f,b);if(ok&&onDone)onDone()};container.append(b);
  }
 }
-$('fuelBtn').onclick=async()=>{
- if(!S.baseRoute)return;status('Looking for nearby petrol stations…');$('fuelBtn').disabled=true;$('fuelSection').classList.remove('hidden');$('fuelList').replaceChildren();
- try{renderFuel($('fuelList'),await findFuel(geoPos()));status('Petrol stations found. Choose one to calculate the actual road detour.')}
- catch(e){status('Fuel lookup: '+e.message,true);$('fuelList').textContent='No verified stations available. Check another navigation or fuel source before proceeding.'}
- finally{$('fuelBtn').disabled=false}
-};
-async function addFuel(f,button){
- if(S.busy)return false;S.busy=true;button.disabled=true;const msg=t=>S.ride?hudMsg(t):status(t);
+function stopsOf(r){return r.stops||(r.fuelPt?[{name:r.fuel||'Fuel stop',pt:r.fuelPt,kind:'fuel'}]:[])}
+function shiftMan(man,k,n){return (man||[]).map(m=>m.i>k?{...m,i:m.i+n}:m)}
+async function addStop(f,button,kind='fuel',quiet=false){
+ if(S.busy&&!quiet)return false;if(!quiet)S.busy=true;if(button)button.disabled=true;const msg=t=>S.ride?hudMsg(t):status(t);
  msg('Calculating road route via '+f.name+'…');
  try{
   const target=[f.lat,f.lon],base=S.activeRoute||S.baseRoute,pts=base.points;
-  // Leave the route at the point (still ahead of you) closest to the station, ride there, then come back to the same point
-  const from=S.ride&&S.ride.i>=0?S.ride.i:(S.gpsPosition?progress(base,S.gpsPosition,-1).i:0);
-  let k=from,bd=Infinity;for(let i=from;i<pts.length;i++){const d=dist(pts[i],target);if(d<bd){bd=d;k=i}}
-  const detour=await valhalla([pts[k],target,pts[k]],prefs().quiet);
-  const r={...base,points:[...pts.slice(0,k+1),...detour.points.slice(1),...pts.slice(k+1)],km:base.km+detour.km,seconds:base.seconds+detour.seconds,cum:null,fuel:f.name,fuelPt:target,via:base.via};
-  drawRoute(r,!S.ride);showStats(r);$('resetFuel').classList.remove('hidden');
-  if(S.ride){S.ride.i=-1;S.ride.off=0;hudMsg(`Fuel stop added: ${f.name}. ${Math.round(r.km)} km to go.`)}
-  else status(`Fuel stop added: ${f.name} (+${detour.km.toFixed(1)} km detour, total ${Math.round(r.km)} km). Check opening hours and fuel availability.`);
+  let k=f.idx;
+  if(k==null){ // leave the route at the point (still ahead of you) closest to the stop, ride there, come back to the same point
+   const from=S.ride&&S.ride.i>=0?S.ride.i:(S.gpsPosition?progress(base,S.gpsPosition,-1).i:0);
+   let bd=Infinity;k=from;for(let i=from;i<pts.length;i++){const d=dist(pts[i],target);if(d<bd){bd=d;k=i}}
+  }
+  const detour=await valhalla([pts[k],target,pts[k]]),add=detour.points.length-1;
+  const dm=detour.man.filter(m=>![1,2,3,4,5,6].includes(m.type)).map(m=>({...m,i:m.i+k}));
+  const man=[...shiftMan(base.man,k,add).filter(m=>m.i<=k),...dm,...shiftMan(base.man,k,add).filter(m=>m.i>k)];
+  const r={...base,points:[...pts.slice(0,k+1),...detour.points.slice(1),...pts.slice(k+1)],man,km:base.km+detour.km,seconds:base.seconds+detour.seconds+(kind==='food'?0:0),cum:null,
+   stops:[...stopsOf(base),{name:f.name,pt:target,kind}],fuel:kind==='fuel'?f.name:base.fuel,fuelPt:kind==='fuel'?target:base.fuelPt,via:base.via};
+  drawRoute(r,!S.ride&&!quiet);showStats(r);$('resetFuel').classList.remove('hidden');dayPlan(r);
+  if(S.ride){S.ride.i=-1;S.ride.off=0;hudMsg(`Stop added: ${f.name}. ${Math.round(r.km)} km to go.`)}
+  else if(!quiet)status(`Stop added: ${f.name} (+${detour.km.toFixed(1)} km detour, total ${Math.round(r.km)} km). Check opening hours.`);
   return true;
- }catch(e){msg('Could not route via petrol station: '+e.message);return false}
- finally{S.busy=false;button.disabled=false}
+ }catch(e){msg('Could not route via '+f.name+': '+e.message);return false}
+ finally{if(!quiet)S.busy=false;if(button)button.disabled=false}
 }
-$('resetFuel').onclick=()=>{if(S.baseRoute){drawRoute(S.baseRoute);showStats(S.baseRoute);$('resetFuel').classList.add('hidden');status('Original route restored.')}};
+const addFuel=(f,b)=>addStop(f,b,'fuel');
+$('resetFuel').onclick=()=>{if(S.baseRoute){drawRoute(S.baseRoute);showStats(S.baseRoute);dayPlan(S.baseRoute);$('resetFuel').classList.add('hidden');status('Original route restored.')}};
+
+function routeLineCoords(r,n){return evenSamples(r,Math.max(10,Math.min(n,Math.round(r.km/1.5)))).map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(',')}
+function along(r,pt){ // nearest point on the route: index, km from start, km off the route
+ if(!r.cum)r.cum=cumulative(r.points);let bi=0,bd=Infinity;const step=Math.max(1,Math.floor(r.points.length/1500));
+ for(let i=0;i<r.points.length;i+=step){const d=dist(pt,r.points[i]);if(d<bd){bd=d;bi=i}}
+ for(let i=Math.max(0,bi-step);i<Math.min(r.points.length,bi+step);i++){const d=dist(pt,r.points[i]);if(d<bd){bd=d;bi=i}}
+ return {idx:bi,km:r.cum[bi]*r.km/Math.max(.001,r.cum[r.cum.length-1]),off:bd};
+}
+function stopsPanel(title,note){$('fuelSection').classList.remove('hidden');$('stopsTitle').textContent=title;$('stopsNote').textContent=note;$('fuelList').replaceChildren()}
+$('fuelBtn').onclick=async()=>{
+ if(!S.baseRoute)return;status('Looking for nearby petrol stations…');$('fuelBtn').disabled=true;
+ stopsPanel('Nearby petrol stations','Nearest by straight-line distance; the road detour is calculated when you pick one. Opening hours and fuel availability may be unknown.');
+ try{renderFuel($('fuelList'),await findFuel(geoPos()));status('Petrol stations found. Choose one to calculate the actual road detour.')}
+ catch(e){status('Fuel lookup: '+e.message,true);$('fuelList').textContent='No verified stations available. Check another fuel source before riding.'}
+ finally{$('fuelBtn').disabled=false}
+};
+$('planFuel').onclick=async()=>{
+ const r=S.activeRoute||S.baseRoute;if(!r||S.busy)return;
+ const range=Number($('tank').value)-Number($('reserve').value);
+ stopsPanel('Planned fuel stops',`Based on ${range} km between fills (tank range minus reserve), starting with a full tank.`);
+ if(!(range>20)){$('fuelList').textContent='Set your tank range and reserve below first.';return}
+ if(r.km<=range){$('fuelList').textContent=`No stop needed: the ride is ${Math.round(r.km)} km. Start with a full tank.`;return}
+ $('planFuel').disabled=true;status('Finding petrol stations along the route…');
+ try{
+  const L=routeLineCoords(r,120);
+  const data=await overpass(`[out:json][timeout:40];(node["amenity"="fuel"](around:2500,${L});way["amenity"="fuel"](around:2500,${L}););out center 200;`,45000);
+  const st=(data.elements||[]).map(x=>({name:x.tags?.name||x.tags?.brand||'Petrol station',lat:x.lat??x.center?.lat,lon:x.lon??x.center?.lon,hours:x.tags?.opening_hours||'Hours unknown'}))
+   .filter(x=>Number.isFinite(x.lat)).map(x=>({...x,...along(r,[x.lat,x.lon])})).filter(x=>x.off<=2.5);
+  const plan=[];let pos=0,gap=false;
+  while(r.km-pos>range){
+   const c=st.filter(x=>x.km>pos+range*.35&&x.km<=pos+range).sort((a,b)=>(b.km-b.off*3)-(a.km-a.off*3))[0];
+   if(!c){gap=true;break}plan.push(c);pos=c.km;
+  }
+  const box=$('fuelList');
+  if(!plan.length){box.textContent='No mapped petrol stations near the route within range. Check another source, or choose a shorter ride.';return}
+  for(const f of plan){
+   const b=document.createElement('div');b.className='fuelitem';
+   const t=document.createElement('strong');t.textContent=`${f.name} · at about km ${Math.round(f.km)}`;
+   const sm=document.createElement('small');sm.textContent=`${f.off<.2?'On the route':f.off.toFixed(1)+' km off the route'} · ${f.hours}`;b.append(t,sm);box.append(b);
+  }
+  if(gap){const w=document.createElement('p');w.className='caption danger';w.textContent='Warning: part of this ride has no mapped station within range. Plan fuel another way.';box.append(w)}
+  const all=document.createElement('button');all.className='primary go';all.textContent=`Add ${plan.length>1?'these '+plan.length+' stops':'this stop'} to the route`;
+  all.onclick=async()=>{ // add from the last stop backwards so earlier positions stay valid
+   if(S.busy)return;S.busy=true;all.disabled=true;
+   try{for(const f of [...plan].sort((a,b)=>b.idx-a.idx)){await addStop(f,null,'fuel',true);await sleep(900)}status(`Added ${plan.length} fuel stop${plan.length>1?'s':''}. Check opening hours before you go.`);all.remove()}
+   finally{S.busy=false}
+  };
+  box.append(all);status('Fuel stops planned.');
+ }catch(e){status('Fuel planning: '+e.message,true)}
+ finally{$('planFuel').disabled=false}
+};
+const FOOD={cafe:'Café',restaurant:'Restaurant',fast_food:'Takeaway',pub:'Pub',bakery:'Bakery'};
+$('foodBtn').onclick=async()=>{
+ const r=S.activeRoute||S.baseRoute;if(!r||S.busy)return;$('foodBtn').disabled=true;
+ stopsPanel('Coffee & food along the route','Places within about 500 m of the route, in riding order. Tap one to add it as a stop. Opening hours may be unknown.');
+ status('Looking for cafés and food along the route…');
+ try{
+  const L=routeLineCoords(r,120);
+  const data=await overpass(`[out:json][timeout:40];(node["amenity"~"^(cafe|restaurant|fast_food|pub)$"](around:500,${L});way["amenity"~"^(cafe|restaurant|fast_food|pub)$"](around:500,${L});node["shop"="bakery"](around:500,${L}););out center 300;`,45000);
+  let list=(data.elements||[]).filter(x=>x.tags&&x.tags.name).map(x=>({name:x.tags.name,lat:x.lat??x.center?.lat,lon:x.lon??x.center?.lon,kind:FOOD[x.tags.amenity]||FOOD[x.tags.shop]||'Food',hours:x.tags.opening_hours||'Hours unknown'}))
+   .filter(x=>Number.isFinite(x.lat)).map(x=>({...x,...along(r,[x.lat,x.lon])})).sort((a,b)=>a.km-b.km);
+  // spread the list out: at most 3 places per 10 km, up to 30
+  const per={};list=list.filter(x=>{const k=Math.floor(x.km/10);per[k]=(per[k]||0)+1;return per[k]<=3}).slice(0,30);
+  const box=$('fuelList');if(!list.length){box.textContent='No named cafés or food places mapped near this route.';return}
+  for(const f of list){
+   const b=document.createElement('button');b.className='fuelitem';
+   const t=document.createElement('strong');t.textContent=`${f.name} · ${f.kind}`;
+   const sm=document.createElement('small');sm.textContent=`At about km ${Math.round(f.km)} · ${f.off<.1?'on the route':Math.round(f.off*1000)+' m off'} · ${f.hours} · tap to add`;
+   b.append(t,sm);b.onclick=()=>addStop(f,b,'food');box.append(b);
+  }
+  status(`${list.length} places found along the route.`);
+ }catch(e){status('Food lookup: '+e.message,true)}
+ finally{$('foodBtn').disabled=false}
+};
+
+/* ---------- Weather and daylight for the planned ride ---------- */
+function sunTimes(d,lat,lon){const rad=Math.PI/180,J2000=Date.UTC(2000,0,1,12);const n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)-J2000)/864e5);const Js=n-lon/360;const M=((357.5291+0.98560028*Js)%360+360)%360;const C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad);const lam=(M+C+180+102.9372)%360;const Jt=Js+0.0053*Math.sin(M*rad)-0.0069*Math.sin(2*lam*rad);const dec=Math.asin(Math.sin(lam*rad)*Math.sin(23.44*rad));const cw=(Math.sin(-0.833*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec));if(cw<-1||cw>1)return null;const w=Math.acos(cw)/rad/360;const t=j=>new Date(J2000+j*864e5);return {rise:t(Jt-w),set:t(Jt+w)}}
+const clock=d=>d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+const wxCache=new Map();let dayPlanSeq=0;
+async function dayPlan(r){
+ const box=$('dayPlan'),seq=++dayPlanSeq;box.classList.remove('hidden');
+ const start=leaveTime(),end=new Date(start.getTime()+r.seconds*1000),first=r.points[0],last=r.points[r.points.length-1];
+ const lines=[];
+ const sun=sunTimes(start,first[0],first[1]);
+ let dayTxt=`<b>Leave ${clock(start)}, ${r.mode==='destination'?'arrive':'back home'} about ${clock(end)}.</b>`;
+ if(sun){
+  const rise=sun.rise,set=sun.set,mins=x=>fmtTime(x/60000).replace(/^0h /,'');
+  if(start<rise)lines.push(`<span class="warn">🌅 You'd set off before sunrise (${clock(rise)}).</span>`);
+  if(start>=set)lines.push(`<span class="warn">🌙 This ride is after sunset (${clock(set)}) — riding in the dark the whole way.</span>`);
+  else if(end>set)lines.push(`<span class="warn">🌇 You'd finish about ${mins(end-set)} after sunset (${clock(set)}). Watch for wildlife at dusk.</span>`);
+  else lines.push(`🌇 Sunset ${clock(set)} — you'd finish ${mins(set-end)} before it.`);
+ }
+ box.innerHTML=dayTxt+'<br>'+lines.join('<br>')+'<div id="wx">Checking the weather along the route…</div>';
+ const days=(start-Date.now())/864e5;
+ if(days>15){$('wx').textContent='Weather forecast isn’t available that far ahead yet.';return}
+ try{
+  const pts=evenSamples(r,6),fr=[0,.2,.4,.6,.8,1];
+  const key=pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(';');
+  let data=wxCache.get(key);
+  if(!data){
+   const url=`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p=>p[0].toFixed(3)).join(',')}&longitude=${pts.map(p=>p[1].toFixed(3)).join(',')}&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m&timeformat=unixtime&forecast_days=16&wind_speed_unit=kmh`;
+   const res=await fetch(url);if(!res.ok)throw Error('weather service unavailable');data=await res.json();if(!Array.isArray(data))data=[data];wxCache.set(key,data);
+  }
+  if(seq!==dayPlanSeq)return;
+  const rows=data.map((d,i)=>{const eta=start.getTime()/1000+r.seconds*fr[i],h=d.hourly,j=h.time.findIndex(t=>t>eta)-1;const k=j<0?0:j;
+   return {km:Math.round(r.km*fr[i]),at:new Date(eta*1000),t:h.temperature_2m[k],p:h.precipitation_probability[k],mm:h.precipitation[k],w:h.wind_speed_10m[k],g:h.wind_gusts_10m[k]}});
+  const tmin=Math.min(...rows.map(x=>x.t)),tmax=Math.max(...rows.map(x=>x.t)),pmax=Math.max(...rows.map(x=>x.p??0)),gmax=Math.max(...rows.map(x=>x.g));
+  const wet=rows.find(x=>x.p===pmax);
+  const warn=[];if(pmax>=50)warn.push(`rain likely around km ${wet.km} (${clock(wet.at)})`);if(gmax>=50)warn.push(`strong gusts up to ${Math.round(gmax)} km/h`);if(tmin<=6)warn.push(`cold, down to ${Math.round(tmin)}°C`);if(tmax>=35)warn.push(`hot, up to ${Math.round(tmax)}°C`);
+  let html=`<b>Weather on the ride:</b> ${Math.round(tmin)}–${Math.round(tmax)}°C · rain chance up to ${pmax}% · gusts up to ${Math.round(gmax)} km/h`;
+  if(warn.length)html+=`<br><span class="warn">⚠️ ${warn.join('; ')}.</span>`;
+  html+=rows.map(x=>`<div class="wxrow"><span>km ${x.km} · ${clock(x.at)}</span><span>${Math.round(x.t)}°C · 🌧 ${x.p??'–'}% · 💨 ${Math.round(x.w)}/${Math.round(x.g)}</span></div>`).join('');
+  $('wx').innerHTML=html+'<span class="muted">Forecast © Open-Meteo.com. Wind shown as average/gust in km/h.</span>';
+ }catch(e){if(seq===dayPlanSeq&&$('wx'))$('wx').textContent='Weather unavailable right now ('+e.message+').'}
+}
 
 /* ---------- Send to nav app (GPX) ---------- */
 function xmlEsc(x){return String(x).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]))}
@@ -493,7 +712,7 @@ function routeName(r){const d=new Date().toLocaleDateString('en-AU',{day:'numeri
 function gpxFor(r,name){
  const wpt=(p,n)=>`<wpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}"><name>${xmlEsc(n)}</name></wpt>`;
  const w=[wpt(r.points[0],r.mode==='destination'?'Start':'Start / finish')];
- if(r.fuelPt)w.push(wpt(r.fuelPt,'Fuel: '+(r.fuel||'petrol station')));
+ for(const st of stopsOf(r))w.push(wpt(st.pt,(st.kind==='food'?'Food: ':'Fuel: ')+st.name));
  if(r.mode==='destination')w.push(wpt(r.points[r.points.length-1],'Destination'));
  const pts=r.points.map(([la,lo])=>`<trkpt lat="${la.toFixed(6)}" lon="${lo.toFixed(6)}"/>`).join('');
  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="RideLoop" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xmlEsc(name)}</name></metadata>${w.join('')}<trk><name>${xmlEsc(name)}</name><trkseg>${pts}</trkseg></trk></gpx>`;
@@ -516,7 +735,7 @@ $('saveBtn').onclick=()=>{
  const r=S.activeRoute||S.baseRoute;if(!r)return;
  const name=($('saveName').value.trim()||routeName(r)).slice(0,60);
  const list=savedRides();
- list.unshift({id:Date.now().toString(36),name,created:new Date().toISOString(),mode:r.mode,km:r.km,seconds:r.seconds,bend:r.bend,scenic:r.scenic,sc:r.sc,via:r.via,fuel:r.fuel,fuelPt:r.fuelPt,shape:encode6(r.points)});
+ list.unshift({id:Date.now().toString(36),name,created:new Date().toISOString(),mode:r.mode,km:r.km,seconds:r.seconds,bend:r.bend,scenic:r.scenic,sc:r.sc,via:r.via,fuel:r.fuel,fuelPt:r.fuelPt,stops:stopsOf(r),repeat:r.repeat||0,man:r.man||[],shape:encode6(r.points)});
  if(!store.set(SAVED_KEY,list)){status('Could not save — this browser’s storage is full or blocked.',true);return}
  $('saveName').value='';renderSaved();status(`Saved “${name}”.`);
 };
@@ -611,7 +830,7 @@ $('rejoin').onclick=async()=>{
  S.busy=true;$('rejoin').disabled=true;hudMsg('Finding a way back to your route…');
  try{
   let j=R.i<0?0:R.i;while(j<r.points.length-1&&r.cum[j]<R.along+2)j++;
-  const back=await valhalla([pos,r.points[j]],prefs().quiet);
+  const back=await valhalla([pos,r.points[j]]);
   const total=r.cum[r.cum.length-1],restKm=(total-r.cum[j])*r.km/Math.max(total,.001);
   const nr={...r,points:[...back.points,...r.points.slice(j+1)],km:back.km+restKm,seconds:back.seconds+r.seconds*restKm/Math.max(r.km,.001),cum:null};
   drawRoute(nr,false);R.i=-1;R.off=0;hudAlert('');hudMsg('Route updated — follow the green line back.');
