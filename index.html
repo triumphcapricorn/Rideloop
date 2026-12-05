@@ -132,6 +132,21 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
  .hint{max-width:340px}
  .hud{left:auto;right:16px;bottom:16px;width:420px;border-radius:18px}
 }
+/* V2.4 slim ride bar */
+.hud{display:flex;align-items:center;gap:10px;padding:8px 10px calc(8px + env(safe-area-inset-bottom)) 14px;border-radius:16px 16px 0 0}
+.hud .hudstats{flex:1}
+.hudstats strong{font-size:22px}
+.hudstats small{font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.hudmenu{position:relative;flex:none;width:58px;height:58px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:26px;font-weight:900;box-shadow:0 3px 10px #1667c855}
+.hudmenu .dot{position:absolute;top:6px;right:6px;width:14px;height:14px;border-radius:50%;background:#e74c3c;border:2px solid #fff}
+.fab{position:fixed;right:12px;bottom:calc(var(--hudh,90px) + 66px);z-index:1001;width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:var(--blue);font-size:24px;font-weight:900;box-shadow:0 3px 12px #0004}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(var(--hudh,90px) + 8px);z-index:1002;background:#13243aee;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 4px 16px #0004}
+.sheetsec.first{border-top:0;padding-top:0}
+.hudgps{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
+.btn.end{color:#c0392b;border-color:#e6b0aa}
+@media(min-width:800px){.hud{left:auto;right:16px;bottom:16px;width:420px;border-radius:18px}.toast{left:auto;right:16px;width:420px}}
+body.night .hudmenu{background:#1f5fb4}
+body.night .fab{background:#1b2740;color:#9cc4ff}
 /* V2.3 busy overlay + pins */
 .busy{position:fixed;inset:0;z-index:2100;background:#0d1a2bb3;display:flex;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .busycard{width:100%;max-width:360px;background:#fff;color:#13243a;border-radius:22px;padding:26px 20px 18px;text-align:center;box-shadow:0 24px 60px #0006}
@@ -242,7 +257,7 @@ body.night .hudbtns .menu{background:#1f5fb4}
 </div>
 
 <div class="app">
-<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V2.3</span></div><div class="muted">Built for the ride, not the commute</div></div><button id="qOpen" class="badge" type="button">⚡ Quick start</button></header>
+<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V2.4</span></div><div class="muted">Built for the ride, not the commute</div></div><button id="qOpen" class="badge" type="button">⚡ Quick start</button></header>
 <section class="mapbox"><div id="map" class="map"></div><div class="hint" id="mapHint">Your ride starts from your current location. To start somewhere else, tap “Choose a different starting point”.</div></section>
 <main class="panel">
 <div class="tabs"><button id="tabLoop" class="tab sel">↻ Round trip</button><button id="tabDest" class="tab">↗ Destination</button></div>
@@ -372,19 +387,20 @@ body.night .hudbtns .menu{background:#1f5fb4}
   <div><strong id="hudEta">—</strong><small>arrive</small></div>
   <div><strong id="hudTime">—</strong><small>ride left</small></div>
  </div>
- <div id="hudTank" class="hudtank"></div>
- <div id="hudMsg" class="hudmsg">Waiting for GPS…</div>
- <div class="hudbtns">
-  <button id="menuBtn" class="btn big menu">☰ Menu · ⛽ Fuel</button>
-  <button id="endRide" class="btn big end">■ End ride</button>
- </div>
- <button id="recenter" class="btn big hidden" style="width:100%;margin-top:8px">◎ Re-centre map</button>
+ <button id="menuBtn" class="hudmenu" type="button" aria-label="Ride menu: fuel, end ride and more">☰<span id="menuDot" class="dot hidden"></span></button>
 </div>
+<button id="recenter" class="fab hidden" type="button" aria-label="Re-centre map on me">◎</button>
+<div id="toast" class="toast hidden" aria-live="polite"></div>
 <div id="scrim" class="scrim hidden"></div>
 <div id="menuSheet" class="sheet hidden" role="dialog" aria-label="Ride menu">
  <div class="sheethead"><b>Ride menu</b><button id="menuClose" class="btn">✕ Close</button></div>
+ <div class="sheetsec first">
+  <div id="hudMsg" class="hudmsg">Waiting for GPS…</div>
+  <div id="hudGps" class="hudgps"></div>
+ </div>
  <div class="sheetsec">
   <b>⛽ Fuel</b>
+  <div id="hudTank" class="hudtank"></div>
   <p id="menuFuel" class="fuelsum"></p>
   <button id="goFuel" class="primary go" style="margin-top:4px">⛽ Directions to nearest fuel</button>
   <div id="hudFuel" class="hudfuel"></div>
@@ -406,6 +422,7 @@ body.night .hudbtns .menu{background:#1f5fb4}
   </div>
   <div id="homeBy" class="homeby hidden"><label for="homeTime">Be back by</label><input id="homeTime" type="time" class="input"><button id="homeGo" class="btn big go">Re-plan</button></div>
  </div>
+ <div class="sheetsec"><button id="endRide" class="btn big end wide">■ End ride</button></div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -1054,7 +1071,8 @@ function progress(r,pos,last,maxKm=Infinity){
  }
  return best;
 }
-function hudMsg(t){$('hudMsg').textContent=t}
+function hudMsg(t){$('hudMsg').textContent=t;if(t&&S.ride&&!/^Waiting for GPS/.test(t))toast(t)}
+function toast(t,ms=6000){const el=$('toast');el.textContent=t;el.classList.remove('hidden');clearTimeout(S.toastT);S.toastT=setTimeout(()=>el.classList.add('hidden'),ms)}
 function hudAlert(t,ok=false,showRejoin=false){$('hudAlert').classList.toggle('hidden',!t);$('hudAlert').classList.toggle('ok',ok);$('hudAlertText').textContent=t;$('rejoin').classList.toggle('hidden',!showRejoin)}
 function hudSize(){document.documentElement.style.setProperty('--hudh',($('hud').offsetHeight+8)+'px')}
 async function keepAwake(){
@@ -1153,7 +1171,7 @@ $('startRide').onclick=async()=>{
 };
 function endRide(){
  if(S.gpsWatch!==null)navigator.geolocation.clearWatch(S.gpsWatch);S.gpsWatch=null;
- const e=saveLog();S.ride=null;closeMenu();$('fillCard').classList.add('hidden');saveBikes();updateFuelUI();releaseWake();try{speechSynthesis.cancel()}catch{}
+ const e=saveLog();S.ride=null;closeMenu();$('toast').classList.add('hidden');$('recenter').classList.add('hidden');$('fillCard').classList.add('hidden');saveBikes();updateFuelUI();releaseWake();try{speechSynthesis.cancel()}catch{}
  document.body.classList.remove('riding');setNight(false);$('hud').classList.add('hidden');$('turnBar').classList.add('hidden');$('camBar').classList.add('hidden');hudAlert('');
  setTimeout(()=>{map.invalidateSize();if(S.routeLayer)map.fitBounds(S.routeLayer.getBounds(),{padding:[25,25]})},60);
  status(e?`Ride ended and logged: ${e.km.toFixed(1)} km in ${fmtTime(e.secs/60)}. See “Ride log”.`:'Ride ended.');
@@ -1190,7 +1208,7 @@ function onFix(p){
  if(leftKm<.3&&R.along>total*.8&&R.log.km>=r.km*.5){if(!R.arrived){R.arrived=true;say('You have arrived. Enjoy the rest of your day.')}hudAlert('🏁 You’ve arrived. Enjoy the ride!',true)}
  else if(R.off>=3){if(!R.offSaid){R.offSaid=true;say('You are off the planned route')}hudAlert(`Off route · ${m.d.toFixed(1)} km from the planned road`,false,true)}
  else{R.offSaid=false;hudAlert('')}
- hudMsg(`GPS ±${Math.round(p.coords.accuracy)} m${p.coords.speed>0?` · ${Math.round(p.coords.speed*3.6)} km/h`:''} · logged ${R.log.km.toFixed(1)} km${S.wake?'':' · '+(S.wakeNote||'')}`);
+ $('hudGps').textContent=(`GPS ±${Math.round(p.coords.accuracy)} m${p.coords.speed>0?` · ${Math.round(p.coords.speed*3.6)} km/h`:''} · logged ${R.log.km.toFixed(1)} km${S.wake?'':' · '+(S.wakeNote||'')}`);
  if(R.follow)map.setView(pos,Math.max(map.getZoom(),15),{animate:false});
 }
 $('rejoin').onclick=async()=>{
@@ -1247,8 +1265,8 @@ function fuelTick(r,pos,here){
  if(R.log.pts.length%20===0)saveBikes();
  const rng=nowKm(),nx=fuelAhead(r,here),toNext=nx?Math.max(0,nx.km-here):null;
  $('hudTank').textContent=`⛽ ~${Math.round(rng)} km before reserve`+(nx?` · next fuel in ${fmtDist(toNext)}`:'');
- const low=rng<35&&!(nx&&toNext<=rng);$('hudTank').classList.toggle('low',low);
- if(low&&!R.lowSaid){R.lowSaid=true;say(`Fuel is getting low. About ${Math.round(rng)} kilometres before reserve. Pull over and open the menu for the nearest fuel.`)}
+ const low=rng<35&&!(nx&&toNext<=rng);$('hudTank').classList.toggle('low',low);$('menuDot').classList.toggle('hidden',!low);
+ if(low&&!R.lowSaid){R.lowSaid=true;toast('⛽ Fuel getting low: open ☰ for the nearest fuel',9000);say(`Fuel is getting low. About ${Math.round(rng)} kilometres before reserve. Pull over and open the menu for the nearest fuel.`)}
  // arrived at a fuel stop?
  for(const st of stopsOf(r)){
   if(st.kind!=='fuel')continue;const k=ptKey(st.pt);
