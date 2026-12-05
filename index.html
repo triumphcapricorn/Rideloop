@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102c26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RideLoop">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>RideLoop V1.1 — Plan your ride</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{font:15px system-ui,-apple-system,sans-serif;color:#edf8f1;background:#0c1c19}
+*{box-sizing:border-box}
+body{margin:0;background:#0c1c19}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #b8f19c;outline-offset:2px}
+.header{padding:calc(15px + env(safe-area-inset-top)) 18px 15px;background:#102c26;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;font-size:24px;letter-spacing:-1.3px}
+.brand span{color:#a7e9ab}
+.muted{font-size:11px;color:#abc7b7}
+.badge{border:1px solid #47695b;padding:5px 9px;border-radius:25px;font-size:11px}
+.app{display:flex;flex-direction:column;min-height:100dvh}
+.mapbox{height:38dvh;min-height:240px;position:relative}
+.map{height:100%;width:100%;background:#324c42}
+.hint{position:absolute;z-index:500;top:10px;left:10px;right:10px;max-width:360px;background:#102820ef;padding:10px 12px;font-size:12px;border-radius:12px}
+.panel{background:#10221e;padding:18px 16px calc(42px + env(safe-area-inset-bottom));flex:1}
+.tabs{display:flex;background:#213a31;padding:4px;border-radius:12px;gap:4px}
+.tab{flex:1;border:0;border-radius:9px;color:#e0eee5;background:transparent;padding:12px 7px;font-weight:750}
+.tab.sel{background:#a2e5a5;color:#123224}
+.title{font-size:24px;font-weight:850;letter-spacing:-.5px;margin:17px 0 4px}
+.sub{font-size:12px;color:#acbfb6;margin:0 0 12px;line-height:1.5}
+.lbl{display:block;margin:17px 0 7px;font-size:13px;font-weight:750}
+.inputrow{display:flex;gap:7px}
+.input{border:1px solid #496559;border-radius:10px;background:#1a332a;color:#fff;padding:12px;width:100%;min-width:0}
+.btn{border:1px solid #547367;border-radius:10px;background:#254338;color:#fff;padding:11px;font-weight:750}
+.btn:disabled{opacity:.45}
+.range{width:100%;accent-color:#b7f1ab;cursor:pointer}
+.rangehead{display:flex;justify-content:space-between;align-items:center}
+.value{color:#b7f1ab;font-weight:850}
+.ends{display:flex;justify-content:space-between;color:#97b3a5;font-size:11px}
+.checkrow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:15px}
+.checkrow input{width:23px;height:23px;accent-color:#a2e5a5}
+.primary{width:100%;border:0;background:#b6f2aa;color:#112c1e;border-radius:14px;padding:16px;margin-top:12px;font-weight:900;font-size:16px}
+.primary:disabled{opacity:.5}
+.status{min-height:22px;font-size:12px;color:#c4e2cd;margin-top:12px;line-height:1.5}
+.card{background:#1a342b;border:1px solid #3e6051;border-radius:14px;padding:13px;margin-top:12px}
+.result{width:100%;color:#f0fff2;text-align:left;border:1px solid #507161;background:#234034;border-radius:10px;padding:12px;margin-top:8px}
+.result.active{background:#315e43;border-color:#b4eeb0}
+.result small{display:block;color:#b8d2bc;margin-top:5px;line-height:1.4}
+.row{display:flex;gap:7px}
+.row>*{flex:1;min-width:0}
+.statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:11px 0}
+.stat{background:#233e32;padding:11px;border-radius:10px}
+.stat strong{display:block;font-size:20px}
+.stat small{font-size:11px;color:#b3cabe}
+.caption{font-size:11px;color:#b5c8ba;line-height:1.5}
+.fuelitem{width:100%;text-align:left;color:#efffee;background:#254236;border:1px solid #567961;border-radius:10px;padding:12px;margin-top:7px}
+.fuelitem small{display:block;color:#b1cbb6;margin-top:4px}
+.saved{background:#234034;border:1px solid #507161;border-radius:10px;padding:11px;margin-top:8px}
+.saved small{display:block;color:#b8d2bc;margin:4px 0 9px}
+.saved .row .btn{padding:9px 6px;font-size:13px}
+.hidden{display:none!important}
+.divider{height:1px;background:#355144;margin:18px 0}
+.danger{color:#ffb4a5}
+.leaflet-container{font:inherit}
+.leaflet-control-attribution{font-size:10px!important}
+/* Ride mode */
+.hud{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#0f241ff2;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0008}
+.hudstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.hudstats strong{display:block;font-size:26px;font-weight:900;letter-spacing:-.5px}
+.hudstats small{font-size:11px;color:#b3cabe}
+.hudmsg{font-size:12px;color:#c4e2cd;text-align:center;margin:8px 0 2px;min-height:16px}
+.hudbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.big{padding:17px 10px;font-size:17px;border-radius:14px;font-weight:900}
+.end{background:#5a2620;border-color:#8b4036}
+.hudfuel{max-height:34dvh;overflow:auto}
+.alert{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:1000;background:#8a2f22;color:#fff;padding:13px 14px;border-radius:12px;font-weight:800;box-shadow:0 4px 18px #0007}
+.alert.ok{background:#2d6b45}
+.alert .btn{margin-top:9px;width:100%;background:#fff2;border-color:#fff6}
+body.riding .header,body.riding .panel,body.riding .hint{display:none!important}
+body.riding .mapbox{position:fixed;inset:0;height:100dvh!important;min-height:0;z-index:1}
+body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
+@media(min-width:800px){
+ .app{display:grid;grid-template-columns:420px 1fr;grid-template-rows:65px 1fr}
+ .header{grid-column:1/-1}
+ .panel{grid-column:1;grid-row:2;height:calc(100dvh - 65px);overflow:auto}
+ .mapbox{grid-column:2;grid-row:2;height:calc(100dvh - 65px)}
+ .hint{max-width:340px}
+ .hud{left:auto;right:16px;bottom:16px;width:420px;border-radius:18px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span style="font-size:11px;color:#d5e3d4;font-weight:500">V1.1</span></div><div class="muted">Built for the ride, not the commute</div></div><span class="badge">Free map data</span></header>
+<section class="mapbox"><div id="map" class="map"></div><div class="hint" id="mapHint">Tap the map to set your starting point. Tap “Choose destination on map” to set the destination.</div></section>
+<main class="panel">
+<div class="tabs"><button id="tabLoop" class="tab sel">↻ Round trip</button><button id="tabDest" class="tab">↗ Destination</button></div>
+<h1 class="title" id="heading">Where shall we ride?</h1>
+<p class="sub">Find road-following motorcycle routes. All times and route scores are estimates.</p>
+<label class="lbl" for="start">Starting point</label>
+<div class="inputrow"><input id="start" class="input" readonly aria-label="Starting point"><button id="locate" class="btn" title="Use my GPS">◎ GPS</button></div>
+<div id="destArea" class="hidden">
+ <label class="lbl" for="destination">Destination</label>
+ <div class="inputrow"><input id="destination" class="input" placeholder="Search town or place" autocomplete="off"><button id="searchDest" class="btn">Search</button></div>
+ <button id="pickDest" class="btn" style="margin-top:8px;width:100%">📍 Choose destination on map</button>
+</div>
+<div id="timeArea">
+ <label class="lbl rangehead" for="time">Riding time <span class="value" id="timeVal">3h 00m</span></label>
+ <input id="time" class="range" type="range" min="30" max="480" step="15" value="180">
+ <div class="ends"><span>30 minutes</span><span>8 hours</span></div>
+</div>
+<label class="lbl rangehead" for="winding">Winding roads <span class="value" id="windVal">High · 70</span></label>
+<input id="winding" class="range" type="range" min="0" max="100" step="5" value="70">
+<div class="ends"><span>More direct</span><span>More twists</span></div>
+<label class="lbl rangehead" for="scenic">Scenic roads <span class="value" id="scenicVal">High · 55</span></label>
+<input id="scenic" class="range" type="range" min="0" max="100" step="5" value="55">
+<div class="ends"><span>Ignore scenery</span><span>More scenery</span></div>
+<label class="checkrow" for="quiet"><span><b>Prefer quiet roads</b><br><span class="muted">Favour smaller roads over main highways</span></span><input id="quiet" type="checkbox" checked></label>
+<p class="caption">Sealed roads strongly preferred. Scenery is estimated from map data near the road — coastline, lakes and rivers, national parks and forest, lookouts and peaks — and is not verified. Set Scenic to 0 to skip the scenery check (faster).</p>
+<button id="generate" class="primary">Find my ride →</button>
+<div id="status" class="status" aria-live="polite">Ready. Set your starting point or use GPS.</div>
+
+<section id="results" class="card hidden">
+ <b>Suggested routes</b>
+ <div id="options"></div>
+ <div class="statgrid">
+  <div class="stat"><strong id="km">—</strong><small>Distance</small></div>
+  <div class="stat"><strong id="mins">—</strong><small>Ride time</small></div>
+  <div class="stat"><strong id="scen">—</strong><small>Scenery</small></div>
+ </div>
+ <p id="routeNote" class="caption"></p>
+ <button id="startRide" class="primary">▶ Start ride</button>
+ <div class="row" style="margin-top:8px"><button id="share" class="btn">📤 Send to nav app</button><button id="fuelBtn" class="btn">⛽ Nearest fuel</button></div>
+ <div class="inputrow" style="margin-top:8px"><input id="saveName" class="input" placeholder="Name this ride (optional)" maxlength="60"><button id="saveBtn" class="btn">★ Save</button></div>
+ <p class="caption">“Send to nav app” opens your phone’s share sheet — pick OsmAnd or Guru Maps for turn-by-turn directions. On a computer it downloads a GPX file instead.</p>
+ <div id="fuelSection" class="hidden"><div class="divider"></div><b>Nearby petrol stations</b><p class="caption">Nearby by straight-line distance; the road detour is calculated when you pick one. Opening hours and fuel availability may be unknown.</p><div id="fuelList"></div></div>
+ <div class="row" style="margin-top:10px"><button id="resetFuel" class="btn hidden">Remove fuel detour</button></div>
+</section>
+
+<section id="savedCard" class="card hidden"><b>Saved rides</b><p class="caption" style="margin:4px 0 0">Stored on this device only.</p><div id="savedList"></div></section>
+
+<section class="card"><b>Fuel range settings</b><p class="caption">For longer rides, we’ll remind you to consider refuelling. Automatic fuel stops based on verified range are not yet implemented.</p>
+ <div class="row"><label style="font-size:12px">Full tank range (km)<input id="tank" class="input" type="number" min="80" max="1000" step="10" value="250"></label><label style="font-size:12px">Safety reserve (km)<input id="reserve" class="input" type="number" min="10" max="300" step="10" value="50"></label></div>
+ <p id="fuelAdvice" class="caption"></p>
+</section>
+
+<section id="installCard" class="card hidden"><b>📱 Use RideLoop like an app</b><p class="caption">In Safari, tap the Share button, then <b>Add to Home Screen</b>. RideLoop then opens full-screen from its own icon.</p></section>
+
+<p class="caption">⚠️ Experimental planner. Ride mode shows your progress but gives no spoken directions — use OsmAnd or Guru Maps for turn-by-turn. Never operate the screen while riding; mount the phone and pull over to make changes. Routes may use unsuitable, unsealed or restricted roads; check conditions and fuel independently. GPS only works while RideLoop is on screen. Free public routing and map services can be rate limited or unavailable.</p>
+<p class="caption">Map © OpenStreetMap contributors. Routing © Valhalla / FOSSGIS public demo. Fuel and scenery data © OpenStreetMap contributors via Overpass. Geocoding © OpenStreetMap contributors via Nominatim.</p>
+</main>
+</div>
+
+<div id="hudAlert" class="alert hidden"><div id="hudAlertText"></div><button id="rejoin" class="btn hidden">↩ Route me back to the planned road</button></div>
+<div id="hud" class="hud hidden">
+ <div class="hudstats">
+  <div><strong id="hudLeft">—</strong><small>km left</small></div>
+  <div><strong id="hudEta">—</strong><small>arrive</small></div>
+  <div><strong id="hudTime">—</strong><small>ride left</small></div>
+ </div>
+ <div id="hudMsg" class="hudmsg">Waiting for GPS…</div>
+ <div id="hudFuel" class="hudfuel"></div>
+ <div class="hudbtns">
+  <button id="hudFuelBtn" class="btn big">⛽ Nearest fuel</button>
+  <button id="endRide" class="btn big end">■ End ride</button>
+ </div>
+ <button id="recenter" class="btn hidden" style="width:100%;margin-top:8px">◎ Re-centre map</button>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const VALHALLA='https://valhalla1.openstreetmap.de/route';
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const PREFS_KEY='rideloop.v1.prefs',SAVED_KEY='rideloop.saved.v1';
+const S={mode:'loop',origin:[-33.8688,151.2093],destination:null,pick:false,options:[],selected:null,baseRoute:null,activeRoute:null,
+ routeLayer:null,waypointLayers:[],busy:false,scenicError:null,gpsWatch:null,gpsPosition:null,gpsMarker:null,ride:null,wake:null};
+const store={
+ get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+};
+
+/* ---------- Map ---------- */
+const map=L.map('map',{zoomControl:false}).setView(S.origin,10);
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+const originPin=L.marker(S.origin,{draggable:true}).addTo(map).bindPopup('Start / finish');
+let destinationPin=null;
+
+function status(message,error=false){$('status').textContent=message;$('status').className=error?'status danger':'status'}
+function label(pos){return pos.map(x=>x.toFixed(5)).join(', ')}
+function setOrigin(p,quiet){S.origin=[p.lat,p.lng];originPin.setLatLng(S.origin);$('start').value=label(S.origin);clearRoutes();if(!quiet)status('Start updated. Ready to plan.')}
+function setDestination(p,name){
+ S.destination=[p.lat,p.lng];
+ if(destinationPin)destinationPin.setLatLng(S.destination);else destinationPin=L.marker(S.destination).addTo(map).bindPopup('Destination');
+ $('destination').value=name||label(S.destination);S.pick=false;$('pickDest').textContent='📍 Choose destination on map';clearRoutes();status('Destination set.');
+}
+map.on('click',e=>{if(S.ride)return;S.pick?setDestination(e.latlng):setOrigin(e.latlng)});
+originPin.on('dragend',e=>setOrigin(e.target.getLatLng()));
+$('start').value=label(S.origin);
+
+function changeMode(m){
+ S.mode=m;$('tabLoop').classList.toggle('sel',m==='loop');$('tabDest').classList.toggle('sel',m==='destination');
+ $('destArea').classList.toggle('hidden',m!=='destination');$('timeArea').classList.toggle('hidden',m!=='loop');
+ $('heading').textContent=m==='loop'?'Where shall we ride?':'Take the better road.';S.pick=false;clearRoutes();
+}
+$('tabLoop').onclick=()=>changeMode('loop');
+$('tabDest').onclick=()=>changeMode('destination');
+$('pickDest').onclick=()=>{S.pick=!S.pick;$('pickDest').textContent=S.pick?'Tap the map to place your destination':'📍 Choose destination on map';status(S.pick?'Tap a point on the map for your destination.':'Destination selection cancelled.')};
+
+/* ---------- Preferences ---------- */
+function fmtTime(min){min=Math.max(0,Math.round(min));return `${Math.floor(min/60)}h ${String(min%60).padStart(2,'0')}m`}
+function word(n){return n<25?'Low':n<50?'Moderate':n<75?'High':'Very high'}
+function prefs(){return {time:Number($('time').value),wind:Number($('winding').value),scenic:Number($('scenic').value),quiet:$('quiet').checked}}
+function sync(){
+ const p=prefs();$('timeVal').textContent=fmtTime(p.time);$('windVal').textContent=word(p.wind)+' · '+p.wind;
+ $('scenicVal').textContent=p.scenic===0?'Off · 0':word(p.scenic)+' · '+p.scenic;
+ store.set(PREFS_KEY,{...p,tank:$('tank').value,reserve:$('reserve').value});fuelAdvice();
+}
+function fuelAdvice(){const tank=Number($('tank').value),reserve=Number($('reserve').value);$('fuelAdvice').textContent=tank>reserve&&reserve>=0?`Conservative leg planning threshold: ${tank-reserve} km (assuming a full tank).`:'Set a range greater than your reserve.'}
+(()=>{const p=store.get(PREFS_KEY,{});if(Number.isFinite(p.time))$('time').value=p.time;if(Number.isFinite(p.wind))$('winding').value=p.wind;if(Number.isFinite(p.scenic))$('scenic').value=p.scenic;if(typeof p.quiet==='boolean')$('quiet').checked=p.quiet;if(p.tank)$('tank').value=p.tank;if(p.reserve)$('reserve').value=p.reserve})();
+['time','winding','scenic','quiet','tank','reserve'].forEach(id=>$(id).addEventListener('input',sync));
+sync();
+
+$('locate').onclick=()=>{
+ if(!navigator.geolocation){status('GPS is not available. Try HTTPS or choose a point on the map.',true);return}
+ status('Requesting GPS permission…');
+ navigator.geolocation.getCurrentPosition(p=>{setOrigin({lat:p.coords.latitude,lng:p.coords.longitude});map.setView(S.origin,12);status('Current location selected.')},
+  e=>status('GPS error: '+e.message+'. Use the map instead.',true),{enableHighAccuracy:true,timeout:16000,maximumAge:20000});
+};
+$('searchDest').onclick=async()=>{
+ const q=$('destination').value.trim();if(q.length<3){status('Enter at least 3 characters for destination search.',true);return}
+ status('Searching for a destination…');$('searchDest').disabled=true;
+ try{
+  const res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}});
+  if(!res.ok)throw Error('Geocoding service unavailable');
+  const places=await res.json();if(!places.length)throw Error('No destination found — tap the map instead');
+  setDestination({lat:Number(places[0].lat),lng:Number(places[0].lon)},places[0].display_name.split(',').slice(0,2).join(','));
+  map.fitBounds([S.origin,S.destination],{padding:[45,45]});
+ }catch(e){status(e.message,true)}finally{$('searchDest').disabled=false}
+};
+
+/* ---------- Geometry ---------- */
+function dest(point,km,bearing){const R=6371,d=km/R,t=bearing*Math.PI/180,p=point[0]*Math.PI/180,l=point[1]*Math.PI/180;const p2=Math.asin(Math.sin(p)*Math.cos(d)+Math.cos(p)*Math.sin(d)*Math.cos(t));const l2=l+Math.atan2(Math.sin(t)*Math.sin(d)*Math.cos(p),Math.cos(d)-Math.sin(p)*Math.sin(p2));return [p2*180/Math.PI,((l2*180/Math.PI+540)%360)-180]}
+function dist(a,b){const x=(b[1]-a[1])*111.2*Math.cos((a[0]+b[0])*Math.PI/360);return Math.hypot(x,(b[0]-a[0])*111.2)}
+function heading(a,b){return Math.atan2((b[1]-a[1])*Math.cos((a[0]+b[0])*Math.PI/360),b[0]-a[0])}
+function cumulative(points){const c=[0];for(let i=1;i<points.length;i++)c.push(c[i-1]+dist(points[i-1],points[i]));return c}
+function segDist(p,a,b){const k=Math.cos(p[0]*Math.PI/180)*111.2,ax=(a[1]-p[1])*k,ay=(a[0]-p[0])*111.2,bx=(b[1]-p[1])*k,by=(b[0]-p[0])*111.2,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;let t=L2?-(ax*dx+ay*dy)/L2:0;t=Math.max(0,Math.min(1,t));return {d:Math.hypot(ax+t*dx,ay+t*dy),t}}
+function bendIndex(points){let sum=0,used=0;for(let i=2;i<points.length;i++){const d1=dist(points[i-2],points[i-1]),d2=dist(points[i-1],points[i]);if(d1<.025||d2<.025)continue;let a=Math.abs(heading(points[i-1],points[i])-heading(points[i-2],points[i-1]));a=Math.min(a,Math.PI*2-a);if(a>2.35)continue;sum+=a;used+=d1}return Math.round(Math.min(100,sum/Math.max(1,used)*2.5))}
+function decode6(str){let i=0,lat=0,lon=0;const out=[];while(i<str.length){const vals=[];for(let j=0;j<2;j++){let shift=0,n=0,b;do{if(i>=str.length)throw Error('Malformed route geometry');b=str.charCodeAt(i++)-63;n|=(b&31)<<shift;shift+=5}while(b>=32);vals.push(n&1?~(n>>1):(n>>1))}lat+=vals[0];lon+=vals[1];out.push([lat/1e6,lon/1e6])}return out}
+function encode6(points){const enc=v=>{v=v<0?~(v<<1):v<<1;let s='';while(v>=32){s+=String.fromCharCode((32|(v&31))+63);v>>=5}return s+String.fromCharCode(v+63)};let out='',pa=0,pb=0;for(const [la,lo] of points){const a=Math.round(la*1e6),b=Math.round(lo*1e6);out+=enc(a-pa)+enc(b-pb);pa=a;pb=b}return out}
+
+/* ---------- Routing ---------- */
+async function valhalla(positions,quiet){
+ const payload={locations:positions.map(([lat,lon])=>({lat,lon,type:'break'})),costing:'motorcycle',costing_options:{motorcycle:{use_highways:quiet?.05:.4,use_trails:0}},units:'kilometers'};
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000);
+ try{
+  const response=await fetch(VALHALLA,{method:'POST',headers:{'Content-Type':'application/json','X-Client-Id':'RideLoop-personal-prototype'},body:JSON.stringify(payload),signal:ctrl.signal});
+  if(!response.ok){let msg='Routing error '+response.status;try{const j=await response.json();if(j.error)msg=j.error}catch{}throw Error(msg)}
+  const data=await response.json();if(!data.trip||!data.trip.legs)throw Error(data.error||'No usable road route');
+  const points=[];for(const leg of data.trip.legs){const p=decode6(leg.shape);points.push(...(points.length?p.slice(1):p))}
+  return {points,km:data.trip.summary.length,seconds:data.trip.summary.time,bend:bendIndex(points),via:positions.slice(1,-1),fuel:null,fuelPt:null,scenic:null,sc:null};
+ }catch(e){if(e.name==='AbortError')throw Error('routing service timed out');throw e}finally{clearTimeout(timer)}
+}
+function clearRoutes(){
+ if(S.ride)return;
+ if(S.routeLayer)map.removeLayer(S.routeLayer);S.waypointLayers.forEach(x=>map.removeLayer(x));
+ S.routeLayer=null;S.waypointLayers=[];S.options=[];S.selected=null;S.baseRoute=null;S.activeRoute=null;
+ $('results').classList.add('hidden');$('fuelSection').classList.add('hidden');$('resetFuel').classList.add('hidden');
+}
+
+async function makeOptions(){
+ const p=prefs(),opts=[];S.scenicError=null;
+ if(S.mode==='destination'){
+  if(!S.destination)throw Error('Choose a destination first.');
+  const a=S.origin,b=S.destination;
+  const direct=await valhalla([a,b],p.quiet);opts.push({...direct,tag:'Direct'});
+  const d=dist(a,b),bearing=heading(a,b)*180/Math.PI;const mid=dest(a,Math.max(5,d*.52),(bearing+360)%360);
+  for(const sign of [-1,1]){
+   const wp=dest(mid,Math.min(25,Math.max(3,d*.19)),(bearing+sign*90+360)%360);await sleep(850);
+   try{const r=await valhalla([a,wp,b],p.quiet);if(r.km<=direct.km*2.2)opts.push({...r,tag:sign===-1?'Alternative A':'Alternative B'})}catch(e){status('One alternative was unavailable; trying others.')}
+  }
+ }else{
+  const hours=p.time/60,bearing=Math.random()*360,radius=Math.max(5,(hours*48)/3.7);
+  const loop=async(rad,b)=>({...await valhalla([S.origin,dest(S.origin,rad,b-40),dest(S.origin,rad,b+40),S.origin],p.quiet),tag:'Round trip'});
+  let n=0;
+  for(const shift of [-90,-30,30,90]){
+   n++;status(`Calculating round trip ${n} of 4…`);
+   try{opts.push(await loop(radius,bearing+shift))}
+   catch(e){ // usually a turning point landed in the sea or far from roads: try a tighter loop
+    await sleep(850);try{opts.push({...await loop(radius*.6,bearing+shift),tag:'Round trip (tighter)'})}catch(e2){}
+   }
+   await sleep(850);
+  }
+ }
+ if(!opts.length)throw Error('No routes available. Try a different starting point or time.');
+ const unique=[];
+ for(const r of opts){r.mode=S.mode;const signature=Math.round(r.km/5)+'/'+Math.round(r.seconds/600)+'/'+Math.round(r.bend/10);if(!unique.some(x=>x.signature===signature))unique.push({...r,signature})}
+ if(p.scenic>0){
+  status(`Checking scenery along ${unique.length} route${unique.length>1?'s':''}… (up to a minute)`);
+  try{await scoreScenery(unique)}catch(e){S.scenicError=e.message;unique.forEach(r=>{r.scenic=null;r.sc=null})}
+ }
+ return rank(unique,p);
+}
+function rank(list,p){
+ const direct=list.find(r=>r.tag==='Direct');
+ const val=r=>{let v=r.bend*p.wind/100+(r.scenic??0)*p.scenic/100;if(r.mode==='loop')v-=Math.abs(r.seconds/60-p.time)/5;else if(direct)v-=(r.seconds-direct.seconds)/240;return v};
+ return list.sort((a,b)=>val(b)-val(a));
+}
+
+/* ---------- Scenery scoring (OpenStreetMap data via Overpass) ---------- */
+const WATER='lake|reservoir|river|lagoon|oxbow';
+const GREEN=[['boundary','national_park'],['leisure','nature_reserve'],['boundary','protected_area'],['landuse','forest'],['natural','wood']];
+async function overpass(query,timeoutMs){
+ // Public servers are often busy: try each one, then have one more go after a short pause
+ let last=Error('map data service unavailable');
+ for(let round=0;round<2;round++){
+  if(round)await sleep(4000);
+  for(const url of OVERPASS){
+   const c=new AbortController(),tm=setTimeout(()=>c.abort(),timeoutMs);
+   try{
+    const res=await fetch(url,{method:'POST',body:new URLSearchParams({data:query}),signal:c.signal});
+    if(!res.ok)throw Error('map data servers busy');
+    const txt=await res.text();if(!txt.trim().startsWith('{'))throw Error('map data servers busy');
+    return JSON.parse(txt);
+   }catch(e){last=e.name==='AbortError'?Error('map data service timed out'):e;if(e.name==='AbortError')return Promise.reject(last)}
+   finally{clearTimeout(tm)}
+  }
+ }
+ throw last;
+}
+function evenSamples(r,n){const cum=r.cum||(r.cum=cumulative(r.points)),total=cum[cum.length-1],out=[];let j=0;for(let k=0;k<n;k++){const t=n===1?0:total*k/(n-1);while(j<cum.length-1&&cum[j]<t)j++;out.push(r.points[j])}return out}
+async function scoreScenery(routes){
+ const per=Math.max(10,Math.floor(150/routes.length));
+ const samples=routes.map(r=>evenSamples(r,Math.max(8,Math.min(per,Math.round(r.km/1.2)))));
+ // One continuous line through every candidate (alternate directions so the line has no long jumps)
+ const line=[];samples.forEach((s,i)=>line.push(...(i%2?[...s].reverse():s)));
+ const L=line.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(',');
+ const key=p=>p[0].toFixed(4)+','+p[1].toFixed(4),index=new Map(),uniq=[];
+ for(const s of samples)for(const p of s){const k=key(p);if(!index.has(k)){index.set(k,uniq.length);uniq.push(p)}}
+ const green=GREEN.map(([k,v])=>`area.a["${k}"="${v}"];`).join('');
+ const q=`[out:json][timeout:90];
+(node["tourism"="viewpoint"](around:1500,${L});node["natural"="peak"](around:1000,${L}););out qt;
+relation["natural"="water"]["water"~"^(${WATER})$"](around:1000,${L})->.wr;
+(way["natural"="coastline"](around:1000,${L});way["natural"="water"]["water"~"^(${WATER})$"](around:1000,${L});way(r.wr););
+node(w)(around:1000,${L});out skel qt;
+`+uniq.map(p=>`is_in(${p[0].toFixed(5)},${p[1].toFixed(5)})->.a;(${green});out count;`).join('\n');
+ const data=await overpass(q,95000);
+ const views=[],wet=[],counts=[];
+ for(const e of data.elements||[]){if(e.type==='count')counts.push(Number(e.tags&&e.tags.total)||0);else if(e.type==='node'){if(e.tags)views.push([e.lat,e.lon]);else wet.push([e.lat,e.lon])}}
+ if(counts.length!==uniq.length)throw Error('map data incomplete'+(data.remark?' — '+data.remark:''));
+ const grid=new Map(),cell=(a,b)=>a+':'+b;
+ for(const w of wet){const k=cell(Math.floor(w[0]*100),Math.floor(w[1]*100));if(!grid.has(k))grid.set(k,[]);grid.get(k).push(w)}
+ const nearWet=p=>{const a=Math.floor(p[0]*100),b=Math.floor(p[1]*100);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=grid.get(cell(a+i,b+j));if(l)for(const w of l)if(dist(p,w)<.9)return true}return false};
+ routes.forEach((r,ri)=>{
+  const s=samples[ri];let w=0,g=0;
+  for(const p of s){if(nearWet(p))w++;if(counts[index.get(key(p))]>0)g++}
+  const near=views.filter(x=>s.some(p=>dist(p,x)<1.5)),vf=s.filter(p=>near.some(x=>dist(p,x)<1.5)).length/s.length,wf=w/s.length,gf=g/s.length;
+  r.sc={wet:wf,green:gf,views:near.length};r.scenic=Math.round(Math.min(100,50*wf+45*gf+15*vf));
+ });
+}
+
+/* ---------- Results ---------- */
+$('generate').onclick=async()=>{
+ if(S.busy||S.ride)return;S.busy=true;$('generate').disabled=true;clearRoutes();status('Calculating motorcycle routes. This may take a few requests…');
+ try{
+  S.options=await makeOptions();renderOptions();select(0);
+  status(S.options.length+' route(s) found.'+(S.scenicError?' Scenery check unavailable ('+S.scenicError+') — ranked on bends only.':'')+' Check all roads and fuel before departing.');
+ }catch(e){status('Could not plan ride: '+e.message,true)}
+ finally{S.busy=false;$('generate').disabled=false}
+};
+function renderOptions(){
+ $('results').classList.remove('hidden');const holder=$('options');holder.replaceChildren();
+ S.options.forEach((r,i)=>{
+  const b=document.createElement('button');b.className='result';
+  const text=document.createElement('strong');text.textContent=`Route ${i+1} · ${Math.round(r.km)} km · ${fmtTime(r.seconds/60)}`;
+  const note=document.createElement('small');note.textContent=`Bends ${r.bend}/100 · Scenery ${r.scenic==null?'—':r.scenic+'/100'} · ${r.tag}`;
+  b.append(text,note);b.onclick=()=>select(i);holder.append(b);
+ });
+}
+function drawRoute(r,fit=true){
+ S.activeRoute=r;if(!r.cum)r.cum=cumulative(r.points);
+ if(S.routeLayer)map.removeLayer(S.routeLayer);S.waypointLayers.forEach(x=>map.removeLayer(x));
+ S.routeLayer=L.polyline(r.points,{color:'#5fe3a0',opacity:.95,weight:6}).addTo(map);
+ S.waypointLayers=(r.via||[]).map(pt=>L.circleMarker(pt,{radius:4,color:'#fff',fillColor:'#319964',fillOpacity:1}).addTo(map));
+ if(r.fuelPt)S.waypointLayers.push(L.circleMarker(r.fuelPt,{radius:8,color:'#fff',weight:2,fillColor:'#f0a020',fillOpacity:1}).addTo(map).bindPopup('⛽ '+(r.fuel||'Fuel stop')));
+ if(fit)map.fitBounds(S.routeLayer.getBounds(),{padding:[25,25]});
+}
+function select(i){
+ S.selected=i;S.baseRoute=S.options[i];drawRoute(S.baseRoute);
+ $('options').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j));
+ showStats(S.baseRoute);$('fuelSection').classList.add('hidden');$('resetFuel').classList.add('hidden');
+ const threshold=Number($('tank').value)-Number($('reserve').value);
+ if(S.baseRoute.km>threshold&&threshold>0)status(`Fuel planning reminder: ${Math.round(S.baseRoute.km)} km exceeds your ${threshold} km conservative leg threshold. Find fuel stops before riding.`);
+}
+const pct=x=>Math.round(x*100)+'%';
+function scenicText(r){
+ if(r.scenic==null)return S.scenicError?`Scenery check unavailable (${S.scenicError}).`:'Scenery not scored (Scenic slider at 0).';
+ return `Scenery ${r.scenic}/100: about ${pct(r.sc.wet)} of the ride near coast or water, ${pct(r.sc.green)} through parks or forest, ${r.sc.views} lookout${r.sc.views===1?'':'s'}/peak${r.sc.views===1?'':'s'} nearby.`;
+}
+function showStats(r){
+ $('km').textContent=Math.round(r.km)+' km';$('mins').textContent=fmtTime(r.seconds/60);$('scen').textContent=r.scenic==null?'—':r.scenic+'/100';
+ $('routeNote').textContent=`Bend indicator ${r.bend}/100. ${scenicText(r)} Traffic, surface, fuel and closures are NOT verified.${r.fuel?' Includes a fuel stop at '+r.fuel+'.':''}`;
+}
+
+/* ---------- Fuel ---------- */
+function geoPos(){return S.gpsPosition||S.origin}
+function overpassFuel(pos,radius){return `[out:json][timeout:25];(node["amenity"="fuel"](around:${radius},${pos[0]},${pos[1]});way["amenity"="fuel"](around:${radius},${pos[0]},${pos[1]}););out center 30;`}
+async function findFuel(pos){
+ for(const radius of [12000,35000]){
+  const data=await overpass(overpassFuel(pos,radius),28000);
+  const items=(data.elements||[]).map(x=>({name:x.tags?.name||x.tags?.brand||'Petrol station',lat:x.lat??x.center?.lat,lon:x.lon??x.center?.lon,hours:x.tags?.opening_hours||'Hours unknown'}))
+   .filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)).map(x=>({...x,distance:dist(pos,[x.lat,x.lon])})).sort((a,b)=>a.distance-b.distance).slice(0,8);
+  if(items.length)return items;
+ }
+ throw Error('No mapped petrol stations found within 35 km');
+}
+function renderFuel(container,items,onDone){
+ container.replaceChildren();
+ for(const f of items){
+  const b=document.createElement('button');b.className='fuelitem';
+  const t=document.createElement('strong');t.textContent=f.name+' · ~'+f.distance.toFixed(1)+' km away';
+  const s=document.createElement('small');s.textContent=f.hours+' · Tap to add to your route';
+  b.append(t,s);b.onclick=async()=>{const ok=await addFuel(f,b);if(ok&&onDone)onDone()};container.append(b);
+ }
+}
+$('fuelBtn').onclick=async()=>{
+ if(!S.baseRoute)return;status('Looking for nearby petrol stations…');$('fuelBtn').disabled=true;$('fuelSection').classList.remove('hidden');$('fuelList').replaceChildren();
+ try{renderFuel($('fuelList'),await findFuel(geoPos()));status('Petrol stations found. Choose one to calculate the actual road detour.')}
+ catch(e){status('Fuel lookup: '+e.message,true);$('fuelList').textContent='No verified stations available. Check another navigation or fuel source before proceeding.'}
+ finally{$('fuelBtn').disabled=false}
+};
+async function addFuel(f,button){
+ if(S.busy)return false;S.busy=true;button.disabled=true;const msg=t=>S.ride?hudMsg(t):status(t);
+ msg('Calculating road route via '+f.name+'…');
+ try{
+  const target=[f.lat,f.lon],base=S.activeRoute||S.baseRoute,pts=base.points;
+  // Leave the route at the point (still ahead of you) closest to the station, ride there, then come back to the same point
+  const from=S.ride&&S.ride.i>=0?S.ride.i:(S.gpsPosition?progress(base,S.gpsPosition,-1).i:0);
+  let k=from,bd=Infinity;for(let i=from;i<pts.length;i++){const d=dist(pts[i],target);if(d<bd){bd=d;k=i}}
+  const detour=await valhalla([pts[k],target,pts[k]],prefs().quiet);
+  const r={...base,points:[...pts.slice(0,k+1),...detour.points.slice(1),...pts.slice(k+1)],km:base.km+detour.km,seconds:base.seconds+detour.seconds,cum:null,fuel:f.name,fuelPt:target,via:base.via};
+  drawRoute(r,!S.ride);showStats(r);$('resetFuel').classList.remove('hidden');
+  if(S.ride){S.ride.i=-1;S.ride.off=0;hudMsg(`Fuel stop added: ${f.name}. ${Math.round(r.km)} km to go.`)}
+  else status(`Fuel stop added: ${f.name} (+${detour.km.toFixed(1)} km detour, total ${Math.round(r.km)} km). Check opening hours and fuel availability.`);
+  return true;
+ }catch(e){msg('Could not route via petrol station: '+e.message);return false}
+ finally{S.busy=false;button.disabled=false}
+}
+$('resetFuel').onclick=()=>{if(S.baseRoute){drawRoute(S.baseRoute);showStats(S.baseRoute);$('resetFuel').classList.add('hidden');status('Original route restored.')}};
+
+/* ---------- Send to nav app (GPX) ---------- */
+function xmlEsc(x){return String(x).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]))}
+function routeName(r){const d=new Date().toLocaleDateString('en-AU',{day:'numeric',month:'short'});return `RideLoop ${Math.round(r.km)} km ${r.mode==='destination'?'ride':'loop'} ${d}`}
+function gpxFor(r,name){
+ const wpt=(p,n)=>`<wpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}"><name>${xmlEsc(n)}</name></wpt>`;
+ const w=[wpt(r.points[0],r.mode==='destination'?'Start':'Start / finish')];
+ if(r.fuelPt)w.push(wpt(r.fuelPt,'Fuel: '+(r.fuel||'petrol station')));
+ if(r.mode==='destination')w.push(wpt(r.points[r.points.length-1],'Destination'));
+ const pts=r.points.map(([la,lo])=>`<trkpt lat="${la.toFixed(6)}" lon="${lo.toFixed(6)}"/>`).join('');
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="RideLoop" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xmlEsc(name)}</name></metadata>${w.join('')}<trk><name>${xmlEsc(name)}</name><trkseg>${pts}</trkseg></trk></gpx>`;
+}
+function download(blob,fname){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fname;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)}
+async function sendRoute(r,name){
+ name=name||routeName(r);const fname=(name.replace(/[^A-Za-z0-9 _-]+/g,'').trim().replace(/\s+/g,'_')||'RideLoop_route')+'.gpx';
+ const file=new File([gpxFor(r,name)],fname,{type:'application/gpx+xml'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:name});status('Sent. In OsmAnd or Guru Maps, open the track and start navigation.');return}
+  catch(e){if(e.name==='AbortError')return}
+ }
+ download(file,fname);status('GPX file downloaded. Open it with OsmAnd or Guru Maps to navigate.');
+}
+$('share').onclick=()=>{const r=S.activeRoute||S.baseRoute;if(r)sendRoute(r,$('saveName').value.trim())};
+
+/* ---------- Saved rides ---------- */
+const savedRides=()=>store.get(SAVED_KEY,[]);
+$('saveBtn').onclick=()=>{
+ const r=S.activeRoute||S.baseRoute;if(!r)return;
+ const name=($('saveName').value.trim()||routeName(r)).slice(0,60);
+ const list=savedRides();
+ list.unshift({id:Date.now().toString(36),name,created:new Date().toISOString(),mode:r.mode,km:r.km,seconds:r.seconds,bend:r.bend,scenic:r.scenic,sc:r.sc,via:r.via,fuel:r.fuel,fuelPt:r.fuelPt,shape:encode6(r.points)});
+ if(!store.set(SAVED_KEY,list)){status('Could not save — this browser’s storage is full or blocked.',true);return}
+ $('saveName').value='';renderSaved();status(`Saved “${name}”.`);
+};
+function openSaved(item){
+ const r={...item,points:decode6(item.shape),tag:'Saved ride'};
+ changeMode(item.mode);
+ const start=r.points[0];S.origin=start;originPin.setLatLng(start);$('start').value=label(start);
+ if(item.mode==='destination'){const end=r.points[r.points.length-1];S.destination=end;if(destinationPin)destinationPin.setLatLng(end);else destinationPin=L.marker(end).addTo(map).bindPopup('Destination');$('destination').value=item.name}
+ S.options=[r];renderOptions();select(0);$('saveName').value=item.name;
+ status(`Opened “${item.name}”.`);$('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderSaved(){
+ const list=savedRides(),box=$('savedList');box.replaceChildren();$('savedCard').classList.toggle('hidden',!list.length);
+ for(const item of list){
+  const d=document.createElement('div');d.className='saved';
+  const t=document.createElement('strong');t.textContent=item.name;
+  const s=document.createElement('small');s.textContent=`${Math.round(item.km)} km · ${fmtTime(item.seconds/60)} · bends ${item.bend}/100`+(item.scenic!=null?` · scenery ${item.scenic}/100`:'')+` · saved ${new Date(item.created).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}`;
+  const row=document.createElement('div');row.className='row';
+  const mk=(txt,fn)=>{const b=document.createElement('button');b.className='btn';b.textContent=txt;b.onclick=fn;row.append(b);return b};
+  mk('Open',()=>openSaved(item));
+  mk('📤 Send',()=>sendRoute({...item,points:decode6(item.shape)},item.name));
+  const del=mk('Delete',()=>{
+   if(del.dataset.armed){store.set(SAVED_KEY,savedRides().filter(x=>x.id!==item.id));renderSaved();status(`Deleted “${item.name}”.`)}
+   else{del.dataset.armed='1';del.textContent='Tap to confirm';setTimeout(()=>{if(del.isConnected){delete del.dataset.armed;del.textContent='Delete'}},4000)}
+  });
+  d.append(t,s,row);box.append(d);
+ }
+}
+renderSaved();
+
+/* ---------- Ride mode ---------- */
+function progress(r,pos,last){
+ const pts=r.points,n=pts.length;if(!r.cum)r.cum=cumulative(pts);
+ if(n<2)return {i:0,t:0,d:dist(pos,pts[0])};
+ let lo=0,hi=n-1;if(last>=0){lo=Math.max(0,last-25);hi=Math.min(n-1,last+800)}
+ let best={i:lo,t:0,d:Infinity};
+ for(let i=lo;i<hi;i++){const s=segDist(pos,pts[i],pts[i+1]);if(s.d<best.d)best={i,t:s.t,d:s.d}}
+ if(last<0){ // round trips start and finish at the same place: take the earliest close match
+  for(let i=0;i<n-1;i++){const s=segDist(pos,pts[i],pts[i+1]);if(s.d<=Math.max(best.d+.05,.5)){best={i,t:s.t,d:s.d};break}}
+ }else if(best.d>.2){ // off our window: have we rejoined further along?
+  for(let i=hi;i<n-1;i++){const s=segDist(pos,pts[i],pts[i+1]);if(s.d<.08)return {i,t:s.t,d:s.d}}
+ }
+ return best;
+}
+function hudMsg(t){$('hudMsg').textContent=t}
+function hudAlert(t,ok=false,showRejoin=false){$('hudAlert').classList.toggle('hidden',!t);$('hudAlert').classList.toggle('ok',ok);$('hudAlertText').textContent=t;$('rejoin').classList.toggle('hidden',!showRejoin)}
+function hudSize(){document.documentElement.style.setProperty('--hudh',($('hud').offsetHeight+8)+'px')}
+async function keepAwake(){
+ if(!('wakeLock' in navigator)){S.wakeNote='Screen may sleep: set Auto-Lock to Never while riding.';return}
+ try{S.wake=await navigator.wakeLock.request('screen');S.wakeNote='Screen will stay on.'}catch(e){S.wakeNote='Screen may sleep: set Auto-Lock to Never while riding.'}
+}
+function releaseWake(){try{if(S.wake)S.wake.release()}catch{}S.wake=null}
+document.addEventListener('visibilitychange',()=>{if(S.ride&&document.visibilityState==='visible')keepAwake()});
+
+$('startRide').onclick=async()=>{
+ const r=S.activeRoute||S.baseRoute;if(!r||S.ride)return;
+ if(!navigator.geolocation){status('GPS is not available in this browser.',true);return}
+ S.ride={i:-1,t:0,along:0,off:0,follow:true};
+ document.body.classList.add('riding');$('hud').classList.remove('hidden');$('hudFuel').replaceChildren();$('recenter').classList.add('hidden');
+ hudAlert('');hudMsg('Waiting for GPS…');setTimeout(()=>{map.invalidateSize();hudSize()},60);
+ await keepAwake();hudMsg('Waiting for GPS… '+(S.wakeNote||''));
+ S.gpsWatch=navigator.geolocation.watchPosition(onFix,e=>hudMsg('GPS problem: '+e.message),{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+};
+function endRide(){
+ if(S.gpsWatch!==null)navigator.geolocation.clearWatch(S.gpsWatch);S.gpsWatch=null;S.ride=null;releaseWake();
+ document.body.classList.remove('riding');$('hud').classList.add('hidden');hudAlert('');
+ setTimeout(()=>{map.invalidateSize();if(S.routeLayer)map.fitBounds(S.routeLayer.getBounds(),{padding:[25,25]})},60);status('Ride ended.');
+}
+$('endRide').onclick=endRide;
+map.on('dragstart',()=>{if(S.ride){S.ride.follow=false;$('recenter').classList.remove('hidden');hudSize()}});
+$('recenter').onclick=()=>{if(!S.ride)return;S.ride.follow=true;$('recenter').classList.add('hidden');hudSize();if(S.gpsPosition)map.setView(S.gpsPosition,Math.max(map.getZoom(),14))};
+
+function onFix(p){
+ const pos=[p.coords.latitude,p.coords.longitude];S.gpsPosition=pos;
+ if(!S.gpsMarker)S.gpsMarker=L.circleMarker(pos,{radius:9,color:'#fff',weight:3,fillColor:'#258bee',fillOpacity:1}).addTo(map);else S.gpsMarker.setLatLng(pos);
+ const R=S.ride,r=S.activeRoute;if(!R||!r)return;
+ const m=progress(r,pos,R.i);
+ if(R.i<0||m.d<=.2){R.i=m.i;R.t=m.t;R.along=r.cum[m.i]+m.t*(r.cum[m.i+1]-r.cum[m.i]);}
+ R.off=m.d>.2?R.off+1:0;
+ const total=r.cum[r.cum.length-1],scale=r.km/Math.max(total,.001),leftKm=Math.max(0,(total-R.along)*scale),leftSec=r.seconds*leftKm/Math.max(r.km,.001);
+ $('hudLeft').textContent=leftKm<10?leftKm.toFixed(1):Math.round(leftKm);
+ $('hudEta').textContent=new Date(Date.now()+leftSec*1000).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+ $('hudTime').textContent=fmtTime(leftSec/60).replace(' ','');
+ if(leftKm<.3&&R.along>total*.8)hudAlert('🏁 You’ve arrived. Enjoy the ride!',true);
+ else if(R.off>=3)hudAlert(`Off route · ${m.d.toFixed(1)} km from the planned road`,false,true);
+ else hudAlert('');
+ hudMsg(`GPS ±${Math.round(p.coords.accuracy)} m${p.coords.speed>0?` · ${Math.round(p.coords.speed*3.6)} km/h`:''}${S.wake?'':' · '+(S.wakeNote||'')}`);
+ if(R.follow)map.setView(pos,Math.max(map.getZoom(),14),{animate:false});
+}
+$('rejoin').onclick=async()=>{
+ const r=S.activeRoute,pos=S.gpsPosition,R=S.ride;if(!r||!pos||!R||S.busy)return;
+ S.busy=true;$('rejoin').disabled=true;hudMsg('Finding a way back to your route…');
+ try{
+  let j=R.i<0?0:R.i;while(j<r.points.length-1&&r.cum[j]<R.along+2)j++;
+  const back=await valhalla([pos,r.points[j]],prefs().quiet);
+  const total=r.cum[r.cum.length-1],restKm=(total-r.cum[j])*r.km/Math.max(total,.001);
+  const nr={...r,points:[...back.points,...r.points.slice(j+1)],km:back.km+restKm,seconds:back.seconds+r.seconds*restKm/Math.max(r.km,.001),cum:null};
+  drawRoute(nr,false);R.i=-1;R.off=0;hudAlert('');hudMsg('Route updated — follow the green line back.');
+ }catch(e){hudMsg('Could not re-route: '+e.message)}
+ finally{S.busy=false;$('rejoin').disabled=false}
+};
+$('hudFuelBtn').onclick=async()=>{
+ const box=$('hudFuel');if(box.childElementCount){box.replaceChildren();hudSize();return}
+ $('hudFuelBtn').disabled=true;hudMsg('Looking for petrol stations near you…');
+ try{renderFuel(box,await findFuel(geoPos()),()=>{box.replaceChildren();hudSize()});hudMsg('Pull over safely, then tap a station to add it.')}
+ catch(e){hudMsg('Fuel lookup: '+e.message)}
+ finally{$('hudFuelBtn').disabled=false;hudSize()}
+};
+
+/* ---------- Home-screen hint ---------- */
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)$('installCard').classList.remove('hidden');
+</script>
+</body>
+</html>
