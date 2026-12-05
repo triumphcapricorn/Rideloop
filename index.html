@@ -132,6 +132,19 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
  .hint{max-width:340px}
  .hud{left:auto;right:16px;bottom:16px;width:420px;border-radius:18px}
 }
+/* V2.3 busy overlay + pins */
+.busy{position:fixed;inset:0;z-index:2100;background:#0d1a2bb3;display:flex;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.busycard{width:100%;max-width:360px;background:#fff;color:#13243a;border-radius:22px;padding:26px 20px 18px;text-align:center;box-shadow:0 24px 60px #0006}
+.busycard b{display:block;font-size:20px;color:var(--blue-d);margin-top:14px}
+.busycard p{margin:8px 0 0}
+#busyText{font-weight:650;min-height:2.6em}
+.road{position:relative;height:44px;border-radius:22px;background:repeating-linear-gradient(90deg,#c9d5e4 0 18px,transparent 18px 32px) center/100% 4px no-repeat,var(--blue-l);overflow:hidden}
+.bike{position:absolute;top:6px;left:-40px;font-size:28px;animation:ride 2.2s linear infinite;transform:scaleX(-1)}
+@keyframes ride{to{left:100%}}
+@media (prefers-reduced-motion:reduce){.bike{animation:none;left:calc(50% - 16px)}}
+.pin{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px #0005}
+.pin span{transform:rotate(45deg);font-size:15px;line-height:1}
+.pin.start{background:#17a05d}.pin.dest{background:#c0392b}
 /* V2.2 start point */
 .startcard{display:flex;gap:8px;align-items:center;border:1px solid #cfe0f5;background:var(--blue-l);color:var(--blue-d);border-radius:12px;padding:12px;font-weight:700;font-size:14px}
 .linkbtn.left{text-align:left;padding:10px 2px;width:auto}
@@ -229,7 +242,7 @@ body.night .hudbtns .menu{background:#1f5fb4}
 </div>
 
 <div class="app">
-<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V2.2</span></div><div class="muted">Built for the ride, not the commute</div></div><button id="qOpen" class="badge" type="button">⚡ Quick start</button></header>
+<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V2.3</span></div><div class="muted">Built for the ride, not the commute</div></div><button id="qOpen" class="badge" type="button">⚡ Quick start</button></header>
 <section class="mapbox"><div id="map" class="map"></div><div class="hint" id="mapHint">Your ride starts from your current location. To start somewhere else, tap “Choose a different starting point”.</div></section>
 <main class="panel">
 <div class="tabs"><button id="tabLoop" class="tab sel">↻ Round trip</button><button id="tabDest" class="tab">↗ Destination</button></div>
@@ -334,6 +347,14 @@ body.night .hudbtns .menu{background:#1f5fb4}
 </main>
 </div>
 
+<div id="busy" class="busy hidden" role="alertdialog" aria-modal="true" aria-labelledby="busyTitle">
+ <div class="busycard">
+  <div class="road"><span class="bike">🏍️</span></div>
+  <b id="busyTitle">Building your ride…</b>
+  <p id="busyText" aria-live="polite">Getting your current location…</p>
+  <p class="caption">This uses free map services and usually takes 10–40 seconds.</p>
+ </div>
+</div>
 <div id="turnBar" class="turnbar hidden"><span id="turnIcon" class="ticon">↑</span><div><strong id="turnDist">—</strong><div id="turnText">—</div></div></div>
 <div id="camBar" class="cambar hidden"></div>
 <div id="hudAlert" class="alert hidden"><div id="hudAlertText"></div><button id="rejoin" class="btn hidden">↩ Route me back to the planned road</button></div>
@@ -406,15 +427,18 @@ const store={
 const map=L.map('map',{zoomControl:false}).setView(S.origin,10);
 L.control.zoom({position:'bottomright'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:'anonymous',attribution:'© OpenStreetMap contributors'}).addTo(map);
-const originPin=L.marker(S.origin,{draggable:false}).addTo(map).bindPopup('Start / finish');
+const pinIcon=(cls,emoji)=>L.divIcon?L.divIcon({className:'',html:`<div class="pin ${cls}"><span>${emoji}</span></div>`,iconSize:[34,34],iconAnchor:[17,34],popupAnchor:[0,-30]}):undefined;
+const originPin=L.marker(S.origin,{draggable:false,icon:pinIcon('start','🏍️')}).addTo(map).bindPopup('Start / finish');
 let destinationPin=null;
 
-function status(message,error=false){$('status').textContent=message;$('status').className=error?'status danger':'status'}
+function status(message,error=false){$('status').textContent=message;$('status').className=error?'status danger':'status';const b=document.getElementById('busyText');if(b)b.textContent=message}
+function showBusy(t){$('busyTitle').textContent=t||'Building your ride…';$('busy').classList.remove('hidden')}
+function hideBusy(){$('busy').classList.add('hidden')}
 function label(pos){return pos.map(x=>x.toFixed(5)).join(', ')}
 function setOrigin(p,quiet){S.origin=[p.lat,p.lng];originPin.setLatLng(S.origin);clearRoutes();sync();if(!quiet)status('Start updated. Ready to plan.')}
 function setDestination(p,name){
  S.destination=[p.lat,p.lng];
- if(destinationPin)destinationPin.setLatLng(S.destination);else destinationPin=L.marker(S.destination).addTo(map).bindPopup('Destination');
+ if(destinationPin)destinationPin.setLatLng(S.destination);else destinationPin=L.marker(S.destination,{icon:pinIcon('dest','🏁')}).addTo(map).bindPopup('Destination');
  $('destination').value=name||label(S.destination);S.pick=false;$('pickDest').textContent='📍 Choose destination on map';clearRoutes();status('Destination set.');
 }
 map.on('click',e=>{if(S.ride||favs.adding)return;if(S.pick)setDestination(e.latlng);else if(S.picking)pickStartOnMap(e.latlng)});
@@ -423,6 +447,8 @@ function changeMode(m){
  S.mode=m;$('tabLoop').classList.toggle('sel',m==='loop');$('tabDest').classList.toggle('sel',m==='destination');
  $('destArea').classList.toggle('hidden',m!=='destination');$('timeArea').classList.toggle('hidden',m!=='loop');$('dirArea').classList.toggle('hidden',m!=='loop');
  $('heading').textContent=m==='loop'?'Where shall we ride?':'Take the better road.';S.pick=false;clearRoutes();
+ if(destinationPin){if(m==='loop')map.removeLayer(destinationPin);else destinationPin.addTo(map)}
+ originPin.bindPopup(m==='loop'?'Start / finish':'Start');
 }
 $('tabLoop').onclick=()=>changeMode('loop');
 $('tabDest').onclick=()=>changeMode('destination');
@@ -692,16 +718,20 @@ node(w)(around:1000,${L});out skel qt;
 /* ---------- Results ---------- */
 $('generate').onclick=async()=>{
  if(S.busy||S.ride)return;
+ showBusy(S.mode==='loop'?'Building your loop…':'Finding the better road…');
  if(S.startMode==='gps'){ // always plan from where you are right now
   $('generate').disabled=true;status('Getting your current location…');const ok=await useGps(true);$('generate').disabled=false;
-  if(!ok){openPicker();status('Couldn’t get your location, so there’s no start yet. Allow location for this site, or choose a starting point below.',true);return}
+  if(!ok){hideBusy();openPicker();status('Couldn’t get your location, so there’s no start yet. Allow location for this site, or choose a starting point below.',true);return}
  }
- S.busy=true;$('generate').disabled=true;clearRoutes();status('Calculating motorcycle routes. This may take a few requests…');
+ S.busy=true;$('generate').disabled=true;clearRoutes();status('Finding roads that match your ride…');
+ let ok=false;
  try{
-  S.options=await makeOptions();renderOptions();select(0);
+  S.options=await makeOptions();renderOptions();select(0);ok=true;
   status(S.options.length+' route(s) found.'+(S.scenicError?' Scenery check unavailable ('+S.scenicError+') — ranked on bends only.':'')+' Check all roads and fuel before departing.');
  }catch(e){status('Could not plan ride: '+e.message,true)}
- finally{S.busy=false;$('generate').disabled=false}
+ finally{S.busy=false;$('generate').disabled=false;hideBusy()}
+ if(ok)setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),120);
+ else $('status').scrollIntoView({behavior:'smooth',block:'center'});
 };
 function routeLine(r){return `Bends ${r.bend}/100 · Scenery ${r.scenic==null?'—':r.scenic+'/100'}${r.climb!=null?` · ↗ ${Math.round(r.climb)} m climbing`:''}${r.repeat>=.1?` · ${Math.round(r.repeat*100)}% same road back`:''} · ${r.tag}`}
 function renderOptions(){
@@ -717,7 +747,7 @@ function renderOptions(){
  });
 }
 async function reroll(i,btn){
- if(S.busy||S.ride)return;S.busy=true;btn.disabled=true;btn.textContent='…';const p=prefs(),old=S.options[i];
+ if(S.busy||S.ride)return;S.busy=true;btn.disabled=true;btn.textContent='…';showBusy('Finding a different route…');const p=prefs(),old=S.options[i];
  try{
   let r=null;
   if(old.mode==='loop'){
@@ -735,7 +765,7 @@ async function reroll(i,btn){
   if(p.scenic>0){status('Checking scenery…');try{await scoreScenery([r])}catch(e){r.scenic=null}}
   S.options[i]=r;renderOptions();select(i);status(`Route ${i+1} replaced: ${Math.round(r.km)} km, ${fmtTime(r.seconds/60)}.`);
  }catch(e){status('Could not find a different route: '+e.message,true)}
- finally{S.busy=false;btn.disabled=false;btn.textContent='↻'}
+ finally{S.busy=false;btn.disabled=false;btn.textContent='↻';hideBusy()}
 }
 function drawRoute(r,fit=true){
  S.activeRoute=r;if(!r.cum)r.cum=cumulative(r.points);
@@ -982,7 +1012,7 @@ function openSaved(item){
  const r={...item,points:decode6(item.shape),tag:'Saved ride'};
  changeMode(item.mode);
  const start=r.points[0];routeStart(start,'Start of “'+item.name+'”');
- if(item.mode==='destination'){const end=r.points[r.points.length-1];S.destination=end;if(destinationPin)destinationPin.setLatLng(end);else destinationPin=L.marker(end).addTo(map).bindPopup('Destination');$('destination').value=item.name}
+ if(item.mode==='destination'){const end=r.points[r.points.length-1];S.destination=end;if(destinationPin)destinationPin.setLatLng(end);else destinationPin=L.marker(end,{icon:pinIcon('dest','🏁')}).addTo(map).bindPopup('Destination');$('destination').value=item.name}
  S.options=[r];renderOptions();select(0);$('saveName').value=item.name;
  status(`Opened “${item.name}”.`);$('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -1312,7 +1342,7 @@ async function openSharedPlan(){
  if(plan.a)Object.assign(pick.avoid,plan.a);if(typeof plan.q==='boolean')$('quiet').checked=plan.q;drawChips();
  changeMode(plan.m==='destination'?'destination':'loop');
  routeStart(plan.p[0],'Start of the shared route');
- if(plan.m==='destination'){S.destination=plan.p[plan.p.length-1];if(destinationPin)destinationPin.setLatLng(S.destination);else destinationPin=L.marker(S.destination).addTo(map).bindPopup('Destination');$('destination').value='Shared destination'}
+ if(plan.m==='destination'){S.destination=plan.p[plan.p.length-1];if(destinationPin)destinationPin.setLatLng(S.destination);else destinationPin=L.marker(S.destination,{icon:pinIcon('dest','🏁')}).addTo(map).bindPopup('Destination');$('destination').value='Shared destination'}
  S.busy=true;status('Opening the shared route…');
  try{
   const r={...await valhalla(plan.p),tag:'Shared ride',mode:plan.m};S.options=[r];renderOptions();select(0);
