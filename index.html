@@ -132,6 +132,11 @@ body.riding .leaflet-bottom{bottom:var(--hudh,240px)}
  .hint{max-width:340px}
  .hud{left:auto;right:16px;bottom:16px;width:420px;border-radius:18px}
 }
+/* V2.2 start point */
+.startcard{display:flex;gap:8px;align-items:center;border:1px solid #cfe0f5;background:var(--blue-l);color:var(--blue-d);border-radius:12px;padding:12px;font-weight:700;font-size:14px}
+.linkbtn.left{text-align:left;padding:10px 2px;width:auto}
+.picker{border:1px dashed #b9cde6;border-radius:12px;padding:10px;margin-top:2px;background:#fafcff}
+.qloc{cursor:default}
 /* V2.1 layout polish */
 .header{padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
 .header .badge{background:#ffffff1f;font-weight:750;cursor:pointer}
@@ -207,7 +212,8 @@ body.night .hudbtns .menu{background:#1f5fb4}
  <div class="qcard">
   <div class="qbrand">RIDE<span>LOOP</span></div>
   <p class="qsub">Set the feel of the ride. We’ll find the loop.</p>
-  <button id="qLoc" class="qloc" type="button"><span class="qpin">📍</span><span id="qLocTxt">Starting from Sydney CBD · tap to use GPS</span></button>
+  <div class="qloc"><span class="qpin">📍</span><span id="qLocTxt">Finding your location…</span></div>
+  <button id="qChoose" class="linkbtn left" type="button">Choose a different starting point</button>
   <label class="lbl rangehead" for="qTime">Riding time <span class="value" id="qTimeVal">3h 00m</span></label>
   <input id="qTime" class="range" type="range" min="30" max="480" step="15" value="180">
   <div class="ends"><span>30 min</span><span>8 hours</span></div>
@@ -223,17 +229,23 @@ body.night .hudbtns .menu{background:#1f5fb4}
 </div>
 
 <div class="app">
-<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V2.1</span></div><div class="muted">Built for the ride, not the commute</div></div><button id="qOpen" class="badge" type="button">⚡ Quick start</button></header>
-<section class="mapbox"><div id="map" class="map"></div><div class="hint" id="mapHint">Tap the map to set your start. In Destination mode, use “Choose destination on map”.</div></section>
+<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V2.2</span></div><div class="muted">Built for the ride, not the commute</div></div><button id="qOpen" class="badge" type="button">⚡ Quick start</button></header>
+<section class="mapbox"><div id="map" class="map"></div><div class="hint" id="mapHint">Your ride starts from your current location. To start somewhere else, tap “Choose a different starting point”.</div></section>
 <main class="panel">
 <div class="tabs"><button id="tabLoop" class="tab sel">↻ Round trip</button><button id="tabDest" class="tab">↗ Destination</button></div>
 <h1 class="title" id="heading">Where shall we ride?</h1>
 <p class="sub">Motorcycle routes that follow real roads. Times and scores are estimates.</p>
 
 <div class="group">
-<label class="lbl first" for="start">Starting point</label>
-<div class="inputrow"><input id="start" class="input" aria-label="Starting point" placeholder="Address, town, or tap the map" autocomplete="off"><button id="searchStart" class="btn" title="Search">🔍</button><button id="locate" class="btn" title="Use my GPS">◎ GPS</button></div>
-<div id="startChoices"></div>
+<span class="lbl first">Starting point</span>
+<div class="startcard"><span class="qpin">📍</span><span id="startTxt">Finding your location…</span></div>
+<button id="chooseStart" class="linkbtn left" type="button">Choose a different starting point</button>
+<div id="startPicker" class="picker hidden">
+ <div class="inputrow"><input id="start" class="input" aria-label="Search for a starting address" placeholder="Address, suburb or town" enterkeyhint="search" autocomplete="off"><button id="searchStart" class="btn" title="Search">🔍 Search</button></div>
+ <div id="startChoices"></div>
+ <p class="caption">Or tap the map to drop your start there.</p>
+ <button id="locate" class="btn wide" type="button">◎ Use my current location instead</button>
+</div>
 <div id="destArea" class="hidden">
  <label class="lbl" for="destination">Destination</label>
  <div class="inputrow"><input id="destination" class="input" placeholder="Search town or place" autocomplete="off"><button id="searchDest" class="btn">🔍</button></div>
@@ -394,20 +406,18 @@ const store={
 const map=L.map('map',{zoomControl:false}).setView(S.origin,10);
 L.control.zoom({position:'bottomright'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:'anonymous',attribution:'© OpenStreetMap contributors'}).addTo(map);
-const originPin=L.marker(S.origin,{draggable:true}).addTo(map).bindPopup('Start / finish');
+const originPin=L.marker(S.origin,{draggable:false}).addTo(map).bindPopup('Start / finish');
 let destinationPin=null;
 
 function status(message,error=false){$('status').textContent=message;$('status').className=error?'status danger':'status'}
 function label(pos){return pos.map(x=>x.toFixed(5)).join(', ')}
-function setOrigin(p,quiet){S.origin=[p.lat,p.lng];originPin.setLatLng(S.origin);$('start').value=label(S.origin);clearRoutes();sync();if(!quiet)status('Start updated. Ready to plan.')}
+function setOrigin(p,quiet){S.origin=[p.lat,p.lng];originPin.setLatLng(S.origin);clearRoutes();sync();if(!quiet)status('Start updated. Ready to plan.')}
 function setDestination(p,name){
  S.destination=[p.lat,p.lng];
  if(destinationPin)destinationPin.setLatLng(S.destination);else destinationPin=L.marker(S.destination).addTo(map).bindPopup('Destination');
  $('destination').value=name||label(S.destination);S.pick=false;$('pickDest').textContent='📍 Choose destination on map';clearRoutes();status('Destination set.');
 }
-map.on('click',e=>{if(S.ride||favs.adding)return;S.pick?setDestination(e.latlng):setOrigin(e.latlng)});
-originPin.on('dragend',e=>setOrigin(e.target.getLatLng()));
-$('start').value=label(S.origin);
+map.on('click',e=>{if(S.ride||favs.adding)return;if(S.pick)setDestination(e.latlng);else if(S.picking)pickStartOnMap(e.latlng)});
 
 function changeMode(m){
  S.mode=m;$('tabLoop').classList.toggle('sel',m==='loop');$('tabDest').classList.toggle('sel',m==='destination');
@@ -438,7 +448,7 @@ function sync(){
  store.set(PREFS_KEY,{...p,origin:S.origin});$('optSum').textContent=optSummary();
 }
 function optSummary(){const p=prefs(),b=[];if(S.mode==='loop')b.push(p.dir==null?'Any direction':'Head '+DIRS.find(d=>d[1]===p.dir)[0]);if(p.quiet)b.push('quiet roads');if(p.hills)b.push(p.hills>0?'hilly':'flatter');const av=AVOIDS.filter(([k])=>p.avoid[k]).map(([,l])=>l.toLowerCase());if(av.length)b.push('no '+av.join(', '));return b.join(' · ')}
-(()=>{const p=store.get(PREFS_KEY,{});if(Number.isFinite(p.time))$('time').value=p.time;if(Number.isFinite(p.wind))$('winding').value=p.wind;if(Number.isFinite(p.scenic))$('scenic').value=p.scenic;if(typeof p.quiet==='boolean')$('quiet').checked=p.quiet;if(Array.isArray(p.origin)&&p.origin.length===2&&p.origin.every(Number.isFinite)){S.origin=p.origin;originPin.setLatLng(S.origin);map.setView(S.origin,10);$('start').value=label(S.origin)}if(p.dir===null||Number.isFinite(p.dir))pick.dir=p.dir??null;if(p.avoid)Object.assign(pick.avoid,p.avoid);if(Number.isFinite(p.hills))pick.hills=p.hills})();
+(()=>{const p=store.get(PREFS_KEY,{});if(Number.isFinite(p.time))$('time').value=p.time;if(Number.isFinite(p.wind))$('winding').value=p.wind;if(Number.isFinite(p.scenic))$('scenic').value=p.scenic;if(typeof p.quiet==='boolean')$('quiet').checked=p.quiet;if(Array.isArray(p.origin)&&p.origin.length===2&&p.origin.every(Number.isFinite)){S.origin=p.origin;originPin.setLatLng(S.origin);map.setView(S.origin,10)}if(p.dir===null||Number.isFinite(p.dir))pick.dir=p.dir??null;if(p.avoid)Object.assign(pick.avoid,p.avoid);if(Number.isFinite(p.hills))pick.hills=p.hills})();
 drawChips();
 (()=>{const d=new Date(Date.now()+15*60000);d.setMinutes(Math.ceil(d.getMinutes()/15)*15,0,0);const z=x=>String(x).padStart(2,'0');$('leaveAt').value=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`})();
 $('leaveAt').addEventListener('change',()=>{if(S.activeRoute)dayPlan(S.activeRoute)});
@@ -446,12 +456,36 @@ const leaveTime=()=>{const t=new Date($('leaveAt').value);return isNaN(t)?new Da
 ['time','winding','scenic','quiet'].forEach(id=>$(id).addEventListener('input',sync));
 sync();
 
-$('locate').onclick=()=>{
- if(!navigator.geolocation){status('GPS is not available. Try HTTPS or choose a point on the map.',true);return}
- status('Requesting GPS permission…');
- navigator.geolocation.getCurrentPosition(p=>{setOrigin({lat:p.coords.latitude,lng:p.coords.longitude});map.setView(S.origin,12);status('Current location selected.')},
-  e=>status('GPS error: '+e.message+'. Use the map instead.',true),{enableHighAccuracy:true,timeout:16000,maximumAge:20000});
-};
+/* ---------- Starting point: current GPS by default; another place only when chosen ---------- */
+S.startMode='gps';
+function setStartText(t){$('startTxt').textContent=t;$('qLocTxt').textContent=t}
+function openPicker(){S.picking=true;$('startPicker').classList.remove('hidden');$('chooseStart').textContent='Cancel';status('Search for an address, or tap the map to set your start.')}
+function closePicker(){S.picking=false;$('startPicker').classList.add('hidden');$('chooseStart').textContent='Choose a different starting point';$('startChoices').replaceChildren()}
+$('chooseStart').onclick=()=>{if(S.picking){closePicker();status('Ready.')}else{openPicker();$('start').focus()}};
+$('qChoose').onclick=()=>{closeQuick();openPicker();setTimeout(()=>{$('startPicker').scrollIntoView({behavior:'smooth',block:'center'});$('start').focus()},80)};
+function useGps(fresh){
+ S.startMode='gps';try{sessionStorage.removeItem('rideloop.start')}catch{}
+ if(!navigator.geolocation){setStartText('Location isn’t available in this browser. Choose a starting point.');openPicker();return Promise.resolve(false)}
+ if(!S.gpsStartOk)setStartText('Finding your location…');
+ return new Promise(res=>navigator.geolocation.getCurrentPosition(p=>{
+   if(S.startMode!=='gps')return res(false);
+   const moved=dist(S.origin,[p.coords.latitude,p.coords.longitude])>.05;
+   if(moved||!S.gpsStartOk){setOrigin({lat:p.coords.latitude,lng:p.coords.longitude},true);if(!S.ride)map.setView(S.origin,Math.max(map.getZoom(),12))}
+   S.gpsStartOk=true;setStartText(`Your current location ✓ (±${Math.round(p.coords.accuracy)} m)`);closePicker();res(true)},
+  e=>{if(S.startMode!=='gps')return res(false);S.gpsStartOk=false;setStartText(e.code===1?'Location is turned off for this site. Allow it in Settings, or choose a starting point.':'Couldn’t get your location. Try again, or choose a starting point.');res(false)},
+  {enableHighAccuracy:true,timeout:15000,maximumAge:fresh?0:60000}));
+}
+function setCustomStart(p,name){
+ S.startMode='custom';S.gpsStartOk=false;setOrigin(p,true);map.setView(S.origin,13);
+ setStartText(name);try{sessionStorage.setItem('rideloop.start',JSON.stringify({pt:S.origin,name}))}catch{}
+ closePicker();status('Start set. Ready to plan.');
+}
+async function pickStartOnMap(ll){
+ setCustomStart(ll,'Point on the map');
+ try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=${ll.lat}&lon=${ll.lng}`);const j=await r.json();const a=j.address||{};const n=[[a.house_number,a.road].filter(Boolean).join(' '),a.suburb||a.town||a.village||a.city].filter(Boolean).join(', ');if(n&&S.startMode==='custom'){setStartText(n);try{sessionStorage.setItem('rideloop.start',JSON.stringify({pt:S.origin,name:n}))}catch{}}}catch{}
+}
+function routeStart(pt,name){S.startMode='custom';S.gpsStartOk=false;S.origin=pt;originPin.setLatLng(pt);setStartText(name)}
+$('locate').onclick=()=>{useGps(true).then(ok=>{if(ok)status('Starting from your current location.');else status('Couldn’t get your location.',true)})};
 async function geocode(q){
  const [la,lo]=S.origin,vb=[lo-1.5,la+1.5,lo+1.5,la-1.5].map(x=>x.toFixed(3)).join(',');
  const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&viewbox=${vb}&q=`+encodeURIComponent(q),{headers:{'Accept':'application/json'}});
@@ -467,7 +501,7 @@ async function runSearch(input,btn,box,onPick){
  catch(e){status(e.message,true)}finally{$(btn).disabled=false}
 }
 const pickDest=c=>{setDestination(c,c.name);map.fitBounds([S.origin,S.destination],{padding:[45,45]})};
-const pickStart=c=>{setOrigin(c);$('start').value=c.name;map.setView(S.origin,12)};
+const pickStart=c=>setCustomStart(c,c.name);
 $('searchDest').onclick=()=>runSearch('destination','searchDest','destChoices',pickDest);
 $('searchStart').onclick=()=>runSearch('start','searchStart','startChoices',pickStart);
 $('destination').addEventListener('keydown',e=>{if(e.key==='Enter')$('searchDest').click()});
@@ -657,7 +691,12 @@ node(w)(around:1000,${L});out skel qt;
 
 /* ---------- Results ---------- */
 $('generate').onclick=async()=>{
- if(S.busy||S.ride)return;S.busy=true;$('generate').disabled=true;clearRoutes();status('Calculating motorcycle routes. This may take a few requests…');
+ if(S.busy||S.ride)return;
+ if(S.startMode==='gps'){ // always plan from where you are right now
+  $('generate').disabled=true;status('Getting your current location…');const ok=await useGps(true);$('generate').disabled=false;
+  if(!ok){openPicker();status('Couldn’t get your location, so there’s no start yet. Allow location for this site, or choose a starting point below.',true);return}
+ }
+ S.busy=true;$('generate').disabled=true;clearRoutes();status('Calculating motorcycle routes. This may take a few requests…');
  try{
   S.options=await makeOptions();renderOptions();select(0);
   status(S.options.length+' route(s) found.'+(S.scenicError?' Scenery check unavailable ('+S.scenicError+') — ranked on bends only.':'')+' Check all roads and fuel before departing.');
@@ -942,7 +981,7 @@ $('saveBtn').onclick=()=>{
 function openSaved(item){
  const r={...item,points:decode6(item.shape),tag:'Saved ride'};
  changeMode(item.mode);
- const start=r.points[0];S.origin=start;originPin.setLatLng(start);$('start').value=label(start);
+ const start=r.points[0];routeStart(start,'Start of “'+item.name+'”');
  if(item.mode==='destination'){const end=r.points[r.points.length-1];S.destination=end;if(destinationPin)destinationPin.setLatLng(end);else destinationPin=L.marker(end).addTo(map).bindPopup('Destination');$('destination').value=item.name}
  S.options=[r];renderOptions();select(0);$('saveName').value=item.name;
  status(`Opened “${item.name}”.`);$('results').scrollIntoView({behavior:'smooth',block:'start'});
@@ -1272,7 +1311,7 @@ async function openSharedPlan(){
  if(!plan.p||plan.p.length<2)return;
  if(plan.a)Object.assign(pick.avoid,plan.a);if(typeof plan.q==='boolean')$('quiet').checked=plan.q;drawChips();
  changeMode(plan.m==='destination'?'destination':'loop');
- S.origin=plan.p[0];originPin.setLatLng(S.origin);$('start').value=label(S.origin);
+ routeStart(plan.p[0],'Start of the shared route');
  if(plan.m==='destination'){S.destination=plan.p[plan.p.length-1];if(destinationPin)destinationPin.setLatLng(S.destination);else destinationPin=L.marker(S.destination).addTo(map).bindPopup('Destination');$('destination').value='Shared destination'}
  S.busy=true;status('Opening the shared route…');
  try{
@@ -1294,7 +1333,7 @@ $('gpxFile').onchange=async e=>{
   if(pts.length<2)throw Error('no track or route points found in that file');
   const km=cumulative(pts).pop(),name=(doc.querySelector('trk > name, rte > name, metadata > name')||{}).textContent||f.name.replace(/\.gpx$/i,'');
   const r={points:pts,man:[],via:[],km,seconds:km/50*3600,bend:bendIndex(pts),repeat:repeatShare(pts),mode:dist(pts[0],pts[pts.length-1])<1?'loop':'destination',tag:'Imported',scenic:null,sc:null};
-  S.origin=pts[0];originPin.setLatLng(pts[0]);$('start').value=label(pts[0]);
+  routeStart(pts[0],'Start of the imported route');
   S.options=[r];renderOptions();select(0);$('saveName').value=name.slice(0,60);
   status(`Imported “${name}”: ${Math.round(km)} km. Ride time is a rough estimate (50 km/h); turn hints aren't available for imported routes.`);
   $('results').scrollIntoView({behavior:'smooth'});
@@ -1384,17 +1423,16 @@ $('tileClear').onclick=async()=>{try{await caches.delete('rideloop-tiles-v1');$(
 const QS=[['qTime','time','timeVal','qTimeVal'],['qWind','winding','windVal','qWindVal'],['qScenic','scenic','scenicVal','qScenicVal']];
 function qsSync(){for(const [q,m,v,qv] of QS){$(q).value=$(m).value;$(qv).textContent=$(v).textContent}}
 for(const [q,m] of QS)$(q).addEventListener('input',()=>{$(m).value=$(q).value;sync();qsSync()});
-function openQuick(){qsSync();$('qLocTxt').textContent=store.get(PREFS_KEY,{}).origin?'Starting from your last start point · tap to use GPS':'Starting from Sydney CBD · tap to use GPS';$('quick').classList.remove('hidden')}
+function openQuick(){qsSync();$('quick').classList.remove('hidden')}
 function closeQuick(){$('quick').classList.add('hidden');try{sessionStorage.setItem('rideloop.qs','1')}catch{}setTimeout(()=>map.invalidateSize(),60)}
 $('qOpen').onclick=()=>{if(!S.ride)openQuick()};
 $('qMore').onclick=closeQuick;
 $('qGo').onclick=()=>{if(S.mode!=='loop')changeMode('loop');closeQuick();window.scrollTo(0,0);$('generate').click()};
-$('qLoc').onclick=()=>{
- if(!navigator.geolocation){$('qLocTxt').textContent='GPS isn’t available here. You can set the start on the map later.';return}
- $('qLocTxt').textContent='Finding you…';
- navigator.geolocation.getCurrentPosition(p=>{setOrigin({lat:p.coords.latitude,lng:p.coords.longitude},true);map.setView(S.origin,12);$('qLocTxt').textContent='Starting from your current location ✓'},
-  ()=>{$('qLocTxt').textContent='Couldn’t get your location. Tap to try again, or set the start on the map later.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
-};
+(()=>{ // new session: start from GPS unless a different start was chosen earlier in this session
+ let saved=null;try{saved=JSON.parse(sessionStorage.getItem('rideloop.start')||'null')}catch{}
+ if(saved&&Array.isArray(saved.pt)){S.startMode='custom';S.origin=saved.pt;originPin.setLatLng(saved.pt);map.setView(saved.pt,12);setStartText(saved.name||'Chosen start')}
+ else if(!/^#plan=/.test(location.hash))useGps(false);
+})();
 (()=>{let seen=false;try{seen=!!sessionStorage.getItem('rideloop.qs')}catch{}if(!seen&&!/^#plan=/.test(location.hash))openQuick()})();
 
 openSharedPlan();
