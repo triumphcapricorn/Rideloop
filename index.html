@@ -257,7 +257,7 @@ body.night .hudbtns .menu{background:#1f5fb4}
 </div>
 
 <div class="app">
-<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V2.4</span></div><div class="muted">Built for the ride, not the commute</div></div><button id="qOpen" class="badge" type="button">⚡ Quick start</button></header>
+<header class="header"><div><div class="brand">RIDE<span>LOOP</span> <span class="ver">V2.5</span></div><div class="muted">Built for the ride, not the commute</div></div><button id="qOpen" class="badge" type="button">⚡ Quick start</button></header>
 <section class="mapbox"><div id="map" class="map"></div><div class="hint" id="mapHint">Your ride starts from your current location. To start somewhere else, tap “Choose a different starting point”.</div></section>
 <main class="panel">
 <div class="tabs"><button id="tabLoop" class="tab sel">↻ Round trip</button><button id="tabDest" class="tab">↗ Destination</button></div>
@@ -570,23 +570,30 @@ function curveData(points){
 function bendIndex(points){return points.length<3?0:curveData(points).score}
 function twistyRuns(points){const {rs,mask}=curveData(points),runs=[];let cur=[];for(let i=0;i<rs.length;i++){if(mask[i])cur.push(rs[i]);else{if(cur.length>=6)runs.push(cur);cur=[]}}if(cur.length>=6)runs.push(cur);return runs}
 function repeatShare(points){
- // Share of the ride that goes back over road already ridden (1.5 km+ earlier), on a ~45 m grid
- const rs=resample50(points);if(rs.length<40)return 0;const seen=new Map();let rep=0;
+ // Share of the ride that goes back over road already ridden (incl. short out-and-back spurs), ignoring the street you start/finish on
+ const rs=resample50(points);if(rs.length<40)return 0;const seen=new Map(),a0=rs[0],z0=rs[rs.length-1];let rep=0;
  const key=(a,b)=>a+':'+b;
  rs.forEach((p,i)=>{const a=Math.round(p[0]*2500),b=Math.round(p[1]*2100);let hit=false;
-  for(let x=-1;x<=1&&!hit;x++)for(let y=-1;y<=1&&!hit;y++){const j=seen.get(key(a+x,b+y));if(j!==undefined&&i-j>30)hit=true}
-  if(hit)rep++;const k=key(a,b);if(!seen.has(k))seen.set(k,i)});
+  for(let x=-1;x<=1&&!hit;x++)for(let y=-1;y<=1&&!hit;y++){const j=seen.get(key(a+x,b+y));if(j!==undefined&&i-j>5)hit=true}
+  if(hit&&dist(p,a0)>1.2&&dist(p,z0)>1.2)rep++;const k=key(a,b);if(!seen.has(k))seen.set(k,i)});
  return rep/rs.length;
 }
 function decode6(str){let i=0,lat=0,lon=0;const out=[];while(i<str.length){const vals=[];for(let j=0;j<2;j++){let shift=0,n=0,b;do{if(i>=str.length)throw Error('Malformed route geometry');b=str.charCodeAt(i++)-63;n|=(b&31)<<shift;shift+=5}while(b>=32);vals.push(n&1?~(n>>1):(n>>1))}lat+=vals[0];lon+=vals[1];out.push([lat/1e6,lon/1e6])}return out}
 function encode6(points){const enc=v=>{v=v<0?~(v<<1):v<<1;let s='';while(v>=32){s+=String.fromCharCode((32|(v&31))+63);v>>=5}return s+String.fromCharCode(v+63)};let out='',pa=0,pb=0;for(const [la,lo] of points){const a=Math.round(la*1e6),b=Math.round(lo*1e6);out+=enc(a-pa)+enc(b-pb);pa=a;pb=b}return out}
 
 /* ---------- Routing ---------- */
-async function valhalla(positions){
+async function valhalla(positions,thru=[]){
+ if(thru.length){try{return await valhallaRaw(positions,thru)}catch(e){if(/timed out/.test(e.message))throw e}}
+ return valhallaRaw(positions,[]);
+}
+async function valhallaRaw(positions,thru){
  const p=prefs(),av=p.avoid;
  const mc={use_highways:av.motorways?0:(p.quiet?.05:.4),use_tolls:av.tolls?0:.5,use_ferry:av.ferries?0:.5,use_trails:0};
  if(av.unsealed)mc.exclude_unpaved=true;
- const payload={locations:positions.map(([lat,lon])=>({lat,lon,type:'break'})),costing:'motorcycle',costing_options:{motorcycle:mc},units:'kilometers'};
+ // Shaping points (thru = indices into the via list) are passed THROUGH, never as a stop, and only on
+ // through-roads (no residential streets, service lanes or motorways), so no dead-end spurs or U-turns
+ const loc=([lat,lon],i)=>thru.includes(i-1)?{lat,lon,type:'through',radius:1500,search_filter:{min_road_class:'unclassified',max_road_class:'trunk'}}:{lat,lon,type:'break'};
+ const payload={locations:positions.map(loc),costing:'motorcycle',costing_options:{motorcycle:mc},units:'kilometers'};
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000);
  try{
   const response=await fetch(VALHALLA,{method:'POST',headers:{'Content-Type':'application/json','X-Client-Id':'RideLoop-personal-prototype'},body:JSON.stringify(payload),signal:ctrl.signal});
@@ -602,7 +609,7 @@ async function valhalla(positions){
    }
   });
   return {points,man,km:data.trip.summary.length,seconds:data.trip.summary.time,bend:bendIndex(points),repeat:repeatShare(points),
-   toll:!!data.trip.summary.has_toll,ferry:!!data.trip.summary.has_ferry,via:positions.slice(1,-1),fuel:null,fuelPt:null,scenic:null,sc:null};
+   toll:!!data.trip.summary.has_toll,ferry:!!data.trip.summary.has_ferry,via:positions.slice(1,-1),thru:[...thru],fuel:null,fuelPt:null,scenic:null,sc:null};
  }catch(e){if(e.name==='AbortError')throw Error('routing service timed out');throw e}finally{clearTimeout(timer)}
 }
 function clearRoutes(){
@@ -612,21 +619,21 @@ function clearRoutes(){
  $('results').classList.add('hidden');$('fuelSection').classList.add('hidden');$('resetFuel').classList.add('hidden');
 }
 
-const loopCost=(r,target)=>Math.abs(r.seconds-target)/target+r.repeat*1.2;
+const loopCost=(r,target)=>Math.abs(r.seconds-target)/target+r.repeat*2;
 async function fitLoop(bearing,rad,target,note,via=null){
  // Try up to 3 sizes for this direction; prefer close-to-target time and little doubling back
  let best=null,r=rad;
- const loop=async(rr,b)=>via?{...await valhalla([S.origin,via.pt,dest(S.origin,Math.max(rr,dist(S.origin,via.pt)*.8),b+50),S.origin]),tag:'Via '+via.name}:{...await valhalla([S.origin,dest(S.origin,rr,b-40),dest(S.origin,rr,b+40),S.origin]),tag:'Round trip'};
+ const loop=async(rr,b)=>via?{...await valhalla([S.origin,via.pt,dest(S.origin,Math.max(rr,dist(S.origin,via.pt)*.8),b+50),S.origin],[1]),tag:'Via '+via.name}:{...await valhalla([S.origin,dest(S.origin,rr,b-40),dest(S.origin,rr,b+40),S.origin],[0,1]),tag:'Round trip'};
  for(let attempt=0;attempt<3;attempt++){
   if(attempt)note(' (adjusting)');
   let route=null;
   try{route=await loop(r,bearing)}catch(e){r*=.65;await sleep(850);continue} // turning point in the sea / no roads nearby
   route.rad=r;if(!best||loopCost(route,target)<loopCost(best,target))best=route;
   const ratio=route.seconds/target;r=Math.max(2,Math.min(r*2.5,Math.max(r/2.5,r/ratio)));
-  if(ratio>.85&&ratio<1.15&&route.repeat<.2)break;
+  if(ratio>.85&&ratio<1.15&&route.repeat<.08)break;
   await sleep(850);
  }
- if(best&&best.repeat>=.2){ // still doubling back a lot: nudge the direction once
+ if(best&&best.repeat>=.08){ // still doubling back a lot: nudge the direction once
   note(' (avoiding the same road back)');
   try{await sleep(850);const alt=await loop(best.rad,bearing+35);alt.rad=best.rad;if(loopCost(alt,target)<loopCost(best,target))best=alt}catch(e){}
  }
@@ -642,7 +649,7 @@ async function makeOptions(){
   const d=dist(a,b),bearing=heading(a,b)*180/Math.PI;const mid=dest(a,Math.max(5,d*.52),(bearing+360)%360);
   for(const sign of [-1,1]){
    const wp=dest(mid,Math.min(25,Math.max(3,d*.19)),(bearing+sign*90+360)%360);await sleep(850);
-   try{const r=await valhalla([a,wp,b]);if(r.km<=direct.km*2.2)opts.push({...r,tag:sign===-1?'Alternative A':'Alternative B'})}catch(e){status('One alternative was unavailable; trying others.')}
+   try{const r=await valhalla([a,wp,b],[0]);if(r.km<=direct.km*2.2)opts.push({...r,tag:sign===-1?'Alternative A':'Alternative B'})}catch(e){status('One alternative was unavailable; trying others.')}
   }
   if(favs.on){const f=favs.list.map(f=>({...f,x:dist(a,f.pt)+dist(f.pt,b)})).filter(f=>f.x<d*1.7).sort((p,q)=>p.x-q.x)[0];
    if(f){await sleep(850);try{const r=await valhalla([a,f.pt,b]);opts.push({...r,tag:'Via '+f.name})}catch(e){}}}
@@ -775,7 +782,7 @@ async function reroll(i,btn){
    const a=S.origin,b=S.destination,d=dist(a,b),bear=heading(a,b)*180/Math.PI;
    const mid=dest(a,d*(.3+Math.random()*.4),(bear+360)%360),wp=dest(mid,Math.min(30,Math.max(3,d*(.1+Math.random()*.25))),(bear+(Math.random()<.5?-90:90)+360)%360);
    status(`Finding a different route for route ${i+1}…`);
-   r={...await valhalla([a,wp,b]),tag:'Alternative'};
+   r={...await valhalla([a,wp,b],[0]),tag:'Alternative'};
   }
   if(!r)throw Error('no other route found here');
   r.mode=old.mode;
@@ -1344,7 +1351,7 @@ async function loadHills(){
 $('hillAcc').addEventListener('toggle',()=>{if($('hillAcc').open&&!$('profile').childElementCount)loadHills()});
 
 /* ---------- Share link (rebuilds the same route on another phone) ---------- */
-function planOf(r){return {m:r.mode||S.mode,p:r.points.length?[r.points[0],...(r.via||[]),r.points[r.points.length-1]].map(x=>[+x[0].toFixed(5),+x[1].toFixed(5)]):[],s:stopsOf(r).map(x=>({n:x.name,p:[+x.pt[0].toFixed(5),+x.pt[1].toFixed(5)],k:x.kind})),a:prefs().avoid,q:prefs().quiet}}
+function planOf(r){return {m:r.mode||S.mode,p:r.points.length?[r.points[0],...(r.via||[]),r.points[r.points.length-1]].map(x=>[+x[0].toFixed(5),+x[1].toFixed(5)]):[],s:stopsOf(r).map(x=>({n:x.name,p:[+x.pt[0].toFixed(5),+x.pt[1].toFixed(5)],k:x.kind})),t:r.thru||[],a:prefs().avoid,q:prefs().quiet}}
 $('linkBtn').onclick=async()=>{
  const r=S.activeRoute||S.baseRoute;if(!r)return;
  if(!r.via&&r.tag==='Imported'){status('Imported routes can be shared with “Send to nav app” instead.',true);return}
@@ -1363,7 +1370,7 @@ async function openSharedPlan(){
  if(plan.m==='destination'){S.destination=plan.p[plan.p.length-1];if(destinationPin)destinationPin.setLatLng(S.destination);else destinationPin=L.marker(S.destination,{icon:pinIcon('dest','🏁')}).addTo(map).bindPopup('Destination');$('destination').value='Shared destination'}
  S.busy=true;status('Opening the shared route…');
  try{
-  const r={...await valhalla(plan.p),tag:'Shared ride',mode:plan.m};S.options=[r];renderOptions();select(0);
+  const r={...await valhalla(plan.p,Array.isArray(plan.t)?plan.t:[]),tag:'Shared ride',mode:plan.m};S.options=[r];renderOptions();select(0);
   for(const st of [...(plan.s||[])].reverse()){await sleep(900);await addStop({name:st.n,lat:st.p[0],lon:st.p[1],idx:along(S.activeRoute,st.p).idx},null,st.k||'fuel',true)}
   if(plan.s&&plan.s.length){S.baseRoute=S.activeRoute;S.options=[S.activeRoute];}
   status('Shared route opened. Check roads and fuel before riding.');
